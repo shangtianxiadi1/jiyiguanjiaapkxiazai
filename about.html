@@ -91,6 +91,23 @@
     </div>
   </div>
 
+  <div class="card" style="margin-top:12px" id="group">
+    <h2>加入反馈群</h2>
+    <p style="margin-top:6px">想提需求、报 bug、问用法，直接进 QQ 群，比留言快得多。</p>
+
+    <div class="idbox">
+      <b style="font-size:16px;letter-spacing:.5px">记忆管家APP反馈群</b>
+      <span>QQ 群号 1125037128</span>
+    </div>
+
+    <button class="copy" id="copyGroup">复制群号</button>
+
+    <img src="./qq-group.png" alt="反馈群二维码"
+         style="width:100%;max-width:300px;margin:14px auto 0;border-radius:14px;display:block">
+
+    <p class="sub" style="text-align:center;margin-top:10px">用手机 QQ 扫一扫上面这个码，或直接搜群号加入</p>
+  </div>
+
   <div class="card" style="margin-top:12px">
     <h2 style="margin-bottom:10px">常见问题</h2>
     <div class="stack">
@@ -124,21 +141,27 @@
     var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2000);
   }
-  function fallbackCopy(txt){
+  function fallbackCopy(txt, okText){
     var ta = document.createElement('textarea');
     ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast('客服号已复制'); }
+    try { document.execCommand('copy'); toast(okText || '已复制'); }
     catch(e){ toast('复制失败，请长按选择'); }
     document.body.removeChild(ta);
   }
   document.getElementById('copyId').addEventListener('click', function(){
-    var id = '0001';
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(id).then(function(){ toast('客服号已复制'); },
-        function(){ fallbackCopy(id); });
-    } else { fallbackCopy(id); }
+    copy('0001', '客服号已复制');
   });
+  document.getElementById('copyGroup').addEventListener('click', function(){
+    copy('1125037128', '群号已复制');
+  });
+
+  function copy(id, okText){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(id).then(function(){ toast(okText); },
+        function(){ fallbackCopy(id, okText); });
+    } else { fallbackCopy(id, okText); }
+  }
 </script>
 </body>
 </html>
