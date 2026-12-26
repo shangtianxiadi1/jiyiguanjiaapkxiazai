@@ -56,6 +56,27 @@
     background:#1C2321;color:#F3F0E9;font-size:13px;padding:10px 18px;border-radius:99px;
     transition:.22s;pointer-events:none;z-index:60;max-width:80vw;text-align:center}
   .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- 液态玻璃体验 ---------- */
+  .demo{position:relative;height:200px;margin-top:12px;border-radius:16px;overflow:hidden;
+    background:#EFEBE3;border:1px solid var(--line)}
+  .demo-row{position:absolute;left:12px;right:12px;height:44px;border-radius:10px;
+    background:var(--surface);border:1px solid var(--line)}
+  .demo .nav{position:absolute;left:10px;right:10px;bottom:10px;height:60px;border-radius:18px;
+    background:rgba(255,253,248,.88);border:1px solid rgba(226,219,208,.95);
+    box-shadow:0 12px 26px -18px rgba(28,35,33,.55), inset 0 1px 0 rgba(255,255,255,.9);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    touch-action:none;overflow:hidden;user-select:none}
+  .demo .block{position:absolute;top:8px;height:44px;border-radius:12px;
+    background:rgba(47,93,80,.26);transition:left .34s cubic-bezier(.22,.61,.36,1)}
+  .demo .ring{position:absolute;top:3px;height:54px;border-radius:17px;box-sizing:border-box;
+    border:3px solid rgba(255,255,255,.62);background:transparent;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 1px rgba(255,255,255,.4);
+    transition:left .34s cubic-bezier(.22,.61,.36,1)}
+  .demo .items{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center}
+  .demo .it{flex:1;text-align:center;font-size:11.5px;color:var(--muted);
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .demo .it.on{color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -130,6 +151,28 @@
     <h2 style="margin-bottom:8px">关于这个应用</h2>
     <p>记忆管家是一个人自己做的记事本：笔记、日志、日程提醒、加密聊天，数据存在本机和自己的云端，不做推荐、不投广告。</p>
     <p class="sub" style="margin-top:8px">当前版本 v1.6.10 · 支持 Android 7.0 及以上</p>
+  <div class="card" style="margin-top:12px">
+    <h2 style="margin-bottom:6px">液态玻璃体验</h2>
+    <p>这是底部导航现在的样子：一块淡色块压在一层玻璃片下面，玻璃片中间是空的，只留一圈高亮。</p>
+    <p style="margin-top:6px">手指按住导航条往左右拖，色块和玻璃片会跟着走，松手吸附到最近那一格。</p>
+
+    <div class="demo" id="demoNav">
+      <div class="demo-row" style="top:14px"></div>
+      <div class="demo-row" style="top:68px"></div>
+      <div class="demo-row" style="top:122px"></div>
+      <div class="nav" id="demoBar">
+        <div class="block" id="demoBlock"></div>
+        <div class="ring" id="demoRing"></div>
+        <div class="items">
+          <div class="it on">笔记</div>
+          <div class="it">日志</div>
+          <div class="it">提醒</div>
+          <div class="it">福利</div>
+          <div class="it">其他</div>
+        </div>
+      </div>
+    </div>
+    <p class="sub" style="text-align:center;margin-top:10px">左右拖动 / 点一下试试</p>
   </div>
 </main>
 
@@ -162,6 +205,72 @@
         function(){ fallbackCopy(id, okText); });
     } else { fallbackCopy(id, okText); }
   }
+
+  /* ---------- 液态玻璃体验：色块跟手 + 玻璃环跟随 ---------- */
+  (function(){
+    var bar = document.getElementById('demoBar');
+    var block = document.getElementById('demoBlock');
+    var ring = document.getElementById('demoRing');
+    var items = document.querySelectorAll('.demo .it');
+    if (!bar) return;
+    var N = items.length, f = 0, dragging = false, moved = false;
+
+    function cellW(){ return bar.clientWidth / N; }
+
+    function place(v, anim){
+      var cell = cellW(), cx = (v + 0.5) * cell;
+      var bw = cell - 10, rw = cell - 2;
+      block.style.transition = anim ? '' : 'none';
+      ring.style.transition = anim ? '' : 'none';
+      block.style.width = bw + 'px';
+      block.style.left = (cx - bw / 2) + 'px';
+      ring.style.width = rw + 'px';
+      ring.style.left = (cx - rw / 2) + 'px';
+      var near = Math.round(v);
+      for (var i = 0; i < N; i++) items[i].classList.toggle('on', i === near);
+    }
+
+    function clampIdx(){ return Math.min(N - 1, Math.max(0, Math.round(f))); }
+
+    function onMove(e){
+      var r = bar.getBoundingClientRect();
+      var v = (e.clientX - r.left) / cellW() - 0.5;
+      f = Math.min(N - 1, Math.max(0, v));
+      place(f, false);
+    }
+
+    bar.addEventListener('pointerdown', function(e){
+      dragging = true; moved = false;
+      try { bar.setPointerCapture(e.pointerId); } catch(err){}
+      onMove(e);
+    });
+    bar.addEventListener('pointermove', function(e){
+      if (!dragging) return;
+      moved = true;
+      onMove(e);
+    });
+    bar.addEventListener('pointerup', function(){
+      if (!dragging) return;
+      dragging = false;
+      f = clampIdx();
+      place(f, true);
+    });
+    bar.addEventListener('pointercancel', function(){
+      dragging = false;
+      f = clampIdx();
+      place(f, true);
+    });
+    for (var i = 0; i < N; i++){
+      (function(idx){
+        items[idx].addEventListener('click', function(){
+          if (moved) return;
+          f = idx; place(f, true);
+        });
+      })(i);
+    }
+    window.addEventListener('resize', function(){ place(f, false); });
+    place(0, false);
+  })();
 </script>
 </body>
 </html>
