@@ -94,13 +94,13 @@
 
   <div class="card">
     <div class="ver">
-      <b>v1.6.42</b>
+      <b>v1.6.43</b>
       <span>约 1.2 MB · 2026-12-28</span>
     </div>
-    <p style="margin-top:8px">「格式互转」的导出位置改到系统下载目录：一律落在 Download/记忆管家 下，按类型分四个子文件夹——JSON 进 Json文件，导出的网格图进 图片，视频动画进 视频，合成音进 音频。导完系统文件管理器里直接能看到，不用再去 Android/data 里翻。</p>
+    <p style="margin-top:8px">图片转 JSON 换成分块局部调色板：整张图按 16×16 格切成一块块，每块自己一套调色板，渐变不会再被全局 256 色压成一档档的色阶。实测同一张二维码图，亮部色差从 30.1 降到 23.6，而 23.6 已经是 192 列纯像素的理论下限——颜色这一环不再丢分，剩下的全是格数决定的分辨率。三个参数都给滑块、滑块上方实时预览：色块列数、每块最多颜色、分块边长。</p>
 
     <div style="margin-top:16px">
-      <a class="btn" href="./jygj-1.6.42.apk" download="记忆管家-v1.6.42.apk">
+      <a class="btn" href="./jygj-1.6.43.apk" download="记忆管家-v1.6.43.apk">
         <svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>
         下载最新安装包
       </a>
