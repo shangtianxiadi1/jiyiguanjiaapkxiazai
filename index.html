@@ -94,13 +94,13 @@
 
   <div class="card">
     <div class="ver">
-      <b>v1.6.46</b>
+      <b>v1.6.47</b>
       <span>约 1.2 MB · 2026-12-28</span>
     </div>
-    <p style="margin-top:8px">网络状态加了一栏 B2：探测节律和坚果云完全一致——自动 2 小时测一轮、点「刷新」时两者一起测、连续 3 轮拿不到响应才算这一侧挂了，偶发一次失败不算。B2 只探 API 主机的连通性，不走授权接口，不吃 authorize 配额。顶部状态条、其他功能页的卡片、系统日志三处同步显示「云盘 · B2 · 翻译」。另外列表本机优先的改动一起包含在本版。</p>
+    <p style="margin-top:8px">系统日志现在直接写清是哪个服务出事：日志标签按服务拆成「坚果云 / B2社区 / B2聊天 / 百度翻译 / 网络探测」，每条正文带主机名或桶名+对象名，比如「dav.jianguoyun.com 被限流 · GET /chat/… · 冷却 60 秒」「jygj-chat/xxx.json 下载失败 · HTTPS 503」「B2 不可用（连续 3 轮无响应） · api004.backblazeb2.com」。网络探测只在某一侧由通变断、由断变通的那一刻各记一行，不再三侧混在一条里。</p>
 
     <div style="margin-top:16px">
-      <a class="btn" href="./jygj-1.6.46.apk" download="记忆管家-v1.6.46.apk">
+      <a class="btn" href="./jygj-1.6.47.apk" download="记忆管家-v1.6.47.apk">
         <svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>
         下载最新安装包
       </a>
