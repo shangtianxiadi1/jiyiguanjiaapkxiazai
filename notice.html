@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>记忆管家 · 更新公告</title>
+<link rel="icon" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qo38bi5JzoR6UZxTzCAcbETTnhh">
+<style>
+  :root{
+    --bg:#F3F0E9; --surface:#FFFDF8; --ink:#1C2321; --muted:#6D7A74;
+    --faint:#98A49E; --line:#E2DBD0; --accent:#2F5D50; --soft:#E4EDE8;
+    --max:720px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    line-height:1.65; padding-bottom:32px;
+  }
+  img{display:block;max-width:100%}
+  .nav{
+    position:sticky; top:0; z-index:20;
+    background:rgba(243,240,233,.94); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{max-width:var(--max); margin:0 auto; padding:10px 16px 0;
+    display:flex; align-items:center; gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+  .brand img{width:26px;height:26px;border-radius:7px}
+  .brand b{font-size:14.5px;letter-spacing:.5px;white-space:nowrap}
+  .tabs{display:flex;gap:2px;width:100%;max-width:var(--max);margin:8px auto 0;padding:0 10px}
+  .tabs a{flex:1; text-align:center; padding:9px 4px 11px;
+    font-size:13px; color:var(--muted); text-decoration:none;
+    border-bottom:2px solid transparent; transition:color .15s,border-color .15s; white-space:nowrap}
+  .tabs a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+
+  main{max-width:var(--max);margin:0 auto;padding:0 16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  h2{font-size:17px;margin:0 0 4px;letter-spacing:.3px}
+  h3{font-size:14px;margin:0 0 2px}
+  p{margin:0;font-size:13.5px;color:var(--muted)}
+  .sub{font-size:12.5px;color:var(--faint)}
+  .stack{display:flex;flex-direction:column;gap:12px}
+
+  .hero{text-align:center;padding:26px 16px 20px}
+  .hero img{width:74px;height:74px;border-radius:19px;margin:0 auto 14px;
+    box-shadow:0 12px 26px -14px rgba(28,35,33,.7)}
+  .hero h1{font-size:22px;margin:0 0 6px;letter-spacing:1px}
+  .hero p{font-size:13px;max-width:340px;margin:0 auto}
+
+  .ver{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .ver b{font-size:26px;letter-spacing:.5px}
+  .ver span{font-size:12.5px;color:var(--faint)}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:15px;border-radius:13px;border:0;cursor:pointer;
+    font-size:15.5px;font-weight:600;letter-spacing:.4px;text-decoration:none;
+    background:var(--accent);color:#fff;transition:transform .12s,opacity .12s;
+  }
+  .btn:active{transform:scale(.985);opacity:.92}
+  .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .hint{margin-top:10px;font-size:11.5px;color:var(--faint);text-align:center;line-height:1.7}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .steps li{counter-increment:s;position:relative;padding-left:28px;font-size:13px;color:var(--muted)}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:19px;height:19px;
+    border-radius:50%;background:var(--soft);color:var(--accent);font-size:11.5px;font-weight:700;
+    display:flex;align-items:center;justify-content:center}
+  footer{max-width:var(--max);margin:26px auto 0;padding:16px;text-align:center;font-size:11px;color:var(--faint)}
+  footer a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-in">
+    <div class="brand">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qo38bi5JzoR6UZxTzCAcbETTnhh" alt="记忆管家">
+      <b>记忆管家</b>
+    </div>
+  </div>
+  <nav class="tabs">
+    <a href="./index.html">应用下载</a>
+    <a href="./notice.html" class="on">更新公告</a>
+    <a href="./about.html">关于</a>
+  </nav>
+</div>
+
+<main>
+  <div class="hero" style="padding:22px 16px 6px">
+    <h1 style="font-size:20px">更新公告</h1>
+    <p>每个版本改了什么，按时间倒序记在这里。</p>
+  </div>
+
+  <div class="stack" style="margin-top:14px">
+
+    <div class="card">
+      <div class="ver"><b>1.999.4</b><span>测试包 · 2026-12-30</span></div>
+      <p style="margin-top:8px">小泥的对话记录改成跟聊天一样存本机、永久保留。重新进页面会先摆出历史消息接着聊；存储管理页最上面多一条「小泥 · AI 对话」，显示条数和占用，单击删除、长按多选批量删，只清内容、壳保留，点这行直接进对话页。</p>
+    </div>
+
+    <div class="card">
+      <div class="ver"><b>1.999.3</b><span>测试包 · 2026-12-30</span></div>
+      <p style="margin-top:8px">小泥不再只会背资料。改成按问题命中注入官方条目：闲聊、常识、翻译照常回答，只有问到记忆管家的功能、额度、金币、审核这些才以官方资料为准。同时说清自己叫「小泥」，被问「你是谁」不再答没有指定名称。额度不够的提示也从对话气泡改成轻提示，不污染聊天。</p>
+    </div>
+
+    <div class="card">
+      <div class="ver"><b>1.999.2</b><span>测试包 · 2026-12-30</span></div>
+      <p style="margin-top:8px">修好金币换 token 只扣金币不加余额的问题（写余额前先逐级建目录）；兑换失败会自动退回金币；金币页进页面先同步一次积分，不再显示 0。VIP 额度从「不限制」明确为每天 10000 token。</p>
+    </div>
+
+    <div class="card">
+      <div class="ver"><b>1.999.1</b><span>测试包 · 2026-12-29</span></div>
+      <p style="margin-top:8px">第一个 AI 测试包。其他功能页新增「小泥」入口和对话页，顶部常驻今日剩余额度与 token 余额；金币页能进去了，支持金币换 token、积分换金币；网络状态多一项「云中转」。这一版需要密码才能下载，属于先测再发。</p>
+    </div>
+
+    <div class="card">
+      <div class="ver"><b>1.8.0</b><span>正式版 · 2026-12-29</span></div>
+      <p style="margin-top:8px">设置里每组都变成三层：最上面单独一行是「软玻璃 · 总开关」「硬玻璃 · 总开关」，它下面才是这一组的「表现」和「音效」两个子项。总开关关着，两个子项强制关闭、整行灰掉、点不动；总开关亮了子项才能开。开一组，另一组的总开关和两个子项一起灭。</p>
+    </div>
+
+    <div class="card">
+      <p>更早的版本只留安装包，不再逐条列公告。要回看旧版本，去「应用下载」页。</p>
+    </div>
+
+  </div>
+</main>
+
+<footer>记忆管家 · 个人记事应用 · 数据只属于你自己 · <a href="./index.html">返回下载</a> · <a href="./about.html">关于 / 联系官方</a></footer>
+</body>
+</html>
