@@ -66,6 +66,12 @@
   .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:19px;height:19px;
     border-radius:50%;background:var(--soft);color:var(--accent);font-size:11.5px;font-weight:700;
     display:flex;align-items:center;justify-content:center}
+  .pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .pics figure{margin:0}
+  .pics .ph{background:linear-gradient(160deg,#EFE8DA,#E4EDE8);border:1px solid var(--line);border-radius:14px;
+    padding:8px;display:flex;align-items:center;justify-content:center}
+  .pics .ph img{width:100%;height:auto;border-radius:10px}
+  .pics figcaption{font-size:11.5px;color:var(--faint);text-align:center;margin-top:6px}
   footer{max-width:var(--max);margin:26px auto 0;padding:16px;text-align:center;font-size:11px;color:var(--faint)}
   footer a{color:var(--accent);text-decoration:none}
 </style>
@@ -93,6 +99,22 @@
   </div>
 
   <div class="stack" style="margin-top:14px">
+
+    <div class="card">
+      <div class="ver"><b>小泥 · 形象</b><span>豆包 AI 助手「小泥」的角色设定图</span></div>
+      <p style="margin-top:8px">小泥是记忆管家里的 AI 助手，名字取自开发者网名「灼泥」——泥里带一点火。形象做成偏少女的 Q 版小女孩：土棕主色配焦橙和暖黄，发尾是焦橙渐变，头顶翘起一撮像火苗的头发，发间嵌着一颗小火芯，穿泥土色小布裙，背后一对半透明的小翅膀。左图是平时的站立姿态，右图是展开翅膀的飞行姿态。</p>
+      <div class="pics">
+        <figure>
+          <div class="ph"><img src="./xiaoni-stand.png" alt="小泥 立绘"></div>
+          <figcaption>立绘 · 站立姿态</figcaption>
+        </figure>
+        <figure>
+          <div class="ph"><img src="./xiaoni-fly.png" alt="小泥 飞行"></div>
+          <figcaption>展翅 · 飞行姿态</figcaption>
+        </figure>
+      </div>
+      <p class="hint" style="text-align:left;margin-top:10px">形象属于后续项目：这一版的测试包里还没有把她接进去，先把设定图放出来给大家看看。</p>
+    </div>
 
     <div class="card">
       <div class="ver"><b>1.999.4</b><span>测试包 · 2026-12-30</span></div>
