@@ -137,6 +137,46 @@
 
   <div class="card" style="margin-top:12px">
     <div class="ver">
+      <b style="font-size:20px">小泥 · AI 测试包 v1.999.1</b>
+      <span>约 1.2 MB · 先测再发正式版</span>
+    </div>
+    <p style="margin-top:8px">这是 AI 功能的测试包，不是正式版：其他功能页多了「小泥」对话（走云中转，答官网/客服/审核/邀请/额度/金币这些），金币页能进去了（上面显示剩余金币和 token 余额，里面两个兑换：金币换 token、积分换金币），网络状态多了一项「云中转」。测通了才并进正式版发出去。</p>
+    <p style="margin-top:8px">免费用户每天 1666 token，1 金币 = 50 token，6 积分 = 100 金币。</p>
+
+    <div id="testGate" style="margin-top:14px">
+      <input id="testPwd" type="password" placeholder="输入测试密码" style="width:100%;box-sizing:border-box;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:inherit;font-size:14px">
+      <div id="testErr" style="color:#c74a42;font-size:12px;margin-top:6px;display:none">密码不对</div>
+      <a class="btn" href="javascript:void(0)" onclick="unlockTest()" style="margin-top:10px;background:var(--soft);color:var(--accent)">
+        进入测试包
+      </a>
+    </div>
+
+    <div id="testBox" style="display:none;margin-top:14px">
+      <a class="btn" id="testLink" href="#" download="记忆管家-v1.999.1-测试.apk">
+        <svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>
+        下载测试包 v1.999.1
+      </a>
+    </div>
+
+    <div class="hint">测试包和正式版能装在同一台手机上，用原账号登录；装完发现问题直接跟我说。</div>
+
+    <script>
+      function unlockTest() {
+        var pwd = (document.getElementById('testPwd').value || '').trim();
+        var want = 'MjAyNDA3MDYvMDMwMi8wMjEw';
+        if (btoa(pwd) === want) {
+          document.getElementById('testGate').style.display = 'none';
+          document.getElementById('testBox').style.display = 'block';
+          document.getElementById('testLink').href = './jygj-1.999.1-test.apk';
+        } else {
+          document.getElementById('testErr').style.display = 'block';
+        }
+      }
+    </script>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="ver">
       <b style="font-size:20px">彩蛋版 v1.7.2</b>
       <span>约 1.2 MB · 翻车留念</span>
     </div>
