@@ -152,9 +152,12 @@
     </div>
 
     <div id="testBox" style="display:none;margin-top:14px">
-      <a class="btn" id="testLink" href="#" download="记忆管家-v1.999.1-测试.apk">
+      <a class="btn" id="testLink" href="./jygj-1.999.1-test.apk" download="记忆管家-v1.999.1-测试.apk">
         <svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>
         下载测试包 v1.999.1
+      </a>
+      <a class="btn" href="https://aka.doubaocdn.com/s/TcyVDo73FS" download="记忆管家-v1.999.1-测试.apk" style="margin-top:10px;background:var(--soft);color:var(--accent)">
+        备用线路（下载不动就点这个）
       </a>
     </div>
 
@@ -167,7 +170,6 @@
         if (btoa(pwd) === want) {
           document.getElementById('testGate').style.display = 'none';
           document.getElementById('testBox').style.display = 'block';
-          document.getElementById('testLink').href = './jygj-1.999.1-test.apk';
         } else {
           document.getElementById('testErr').style.display = 'block';
         }
