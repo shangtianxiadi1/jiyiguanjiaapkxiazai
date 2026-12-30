@@ -100,6 +100,11 @@
 
   <div class="stack" style="margin-top:14px">
     <div class="card">
+      <div class="ver"><b>1.999.11</b><span>测试包 · 2026-12-30</span></div>
+      <p style="margin-top:8px">本地模型下载改三段并行：坚果云 261MB + GitHub Release 130MB + 豆包 130MB，三条线同时拉，进度合并显示；哪一段断了只续那一段。GitHub 那段要是连不上，会自动改从豆包整包里按偏移区间取同一段，不用整包重下。</p>
+    </div>
+
+    <div class="card">
       <div class="ver"><b>1.999.10</b><span>测试包 · 2026-12-30</span></div>
       <p style="margin-top:8px">本地模型的后半换到你自己的 GitHub Release 上（永久直链，不用管权限也不用建桶），还是双线并行：前半坚果云 + 后半 Release；后半拉不动会自动改用豆包 CDN 那条。B2 那边不动了——那把 key 只能读写现有桶、建不了新桶，你说不想弄就不弄了。</p>
     </div>
