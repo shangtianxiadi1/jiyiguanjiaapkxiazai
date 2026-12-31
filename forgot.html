@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>记忆管家 · 忘记密码</title>
+<link rel="icon" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qo38bi5JzoR6UZxTzCAcbETTnhh">
+<style>
+  :root{
+    --bg:#F3F0E9; --surface:#FFFDF8; --ink:#1C2321; --muted:#6D7A74;
+    --faint:#98A49E; --line:#E2DBD0; --accent:#2F5D50; --soft:#E4EDE8;
+    --max:720px; --warn:#B4453A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    line-height:1.65;padding-bottom:32px}
+  a{color:var(--accent)}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(243,240,233,.94);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:var(--max);margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand img{width:26px;height:26px;border-radius:7px}
+  .brand b{font-size:14.5px;letter-spacing:.5px}
+  main{max-width:var(--max);margin:0 auto;padding:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  h2{font-size:17px;margin:0 0 6px}
+  p{margin:0;font-size:13.5px;color:var(--muted)}
+  .sub{font-size:12.5px;color:var(--faint)}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12.5px;color:var(--faint)}
+  input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;
+    background:#fff;font-size:15px;color:var(--ink);outline:none}
+  input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,93,80,.09)}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;padding:15px;
+    border-radius:13px;border:0;cursor:pointer;font-size:15.5px;font-weight:600;
+    background:var(--accent);color:#fff}
+  .btn:disabled{opacity:.55}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--muted);
+    padding:9px 14px;border-radius:11px;font-size:13px;cursor:pointer}
+  .msg{font-size:13px;min-height:20px}
+  .msg.bad{color:var(--warn)}
+  .msg.good{color:var(--accent)}
+  .hintbox{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--ink)}
+  .hide{display:none}
+  .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .big{font-size:22px;letter-spacing:1px;color:var(--accent);font-weight:700}
+  ul.steps{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+  ul.steps li{margin:2px 0}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-in">
+    <div class="brand">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qo38bi5JzoR6UZxTzCAcbETTnhh" alt="记忆管家">
+      <b>记忆管家 · 忘记密码</b>
+    </div>
+  </div>
+</div>
+
+<main class="stack">
+  <div class="card">
+    <h2>忘记密码？</h2>
+    <p class="sub" style="margin-bottom:12px">云端会生成一个 24 小时有效的随机密码，发到你的邮箱。你原来的密码不会被改动，两个都能登录。</p>
+
+    <div class="stack">
+      <div class="field">
+        <label>账号（手机号或小号 uid）</label>
+        <input id="uid" type="text" autocomplete="username" placeholder="例如 13800000000" value="">
+      </div>
+
+      <div id="mailBox" class="hide field">
+        <label>接收密码的邮箱</label>
+        <input id="mail" type="email" autocomplete="email" placeholder="例如 12345678@qq.com">
+      </div>
+
+      <div id="mailHint" class="hide hintbox"></div>
+
+      <button class="btn" id="goBtn">重置随机密码</button>
+      <div class="msg" id="msg"></div>
+
+      <div class="row">
+        <a href="./web.html" style="font-size:13px">‹ 返回网页版</a>
+        <span class="sub">记忆管家 · @灼泥</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hide" id="doneCard">
+    <h2>已发出</h2>
+    <p style="margin-bottom:10px">随机密码已经发到 <b id="doneMail" class="big" style="font-size:16px;letter-spacing:0"></b></p>
+    <ul class="steps">
+      <li>这个随机密码 24 小时内有效，过期自动作废；</li>
+      <li>登录成功后，建议在 24 小时内改成你自己记得住的密码；</li>
+      <li>你原来的密码没被改动，照样能登录；</li>
+      <li>收不到就翻一下垃圾邮件箱，别重复狂点。</li>
+    </ul>
+  </div>
+</main>
+
+<script>
+(function(){
+  var API = "https://iiybspwrelzhitqhqnzz.supabase.co/functions/v1/ai-proxy";
+  var uidEl = document.getElementById("uid");
+  var mailEl = document.getElementById("mail");
+  var mailBox = document.getElementById("mailBox");
+  var mailHint = document.getElementById("mailHint");
+  var msg = document.getElementById("msg");
+  var goBtn = document.getElementById("goBtn");
+  var doneCard = document.getElementById("doneCard");
+  var doneMail = document.getElementById("doneMail");
+  var HINT = "如果你没用邮箱的话，我们假设你用 QQ，那么你的邮箱地址就是你的 QQ 号加上 @qq.com";
+
+  function say(t, kind){
+    msg.textContent = t || "";
+    msg.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  function askMail(text){
+    mailBox.classList.remove("hide");
+    mailHint.classList.remove("hide");
+    mailHint.textContent = text || HINT;
+    mailEl.focus();
+  }
+
+  async function call(payload){
+    var r = await fetch(API, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    return await r.json();
+  }
+
+  goBtn.addEventListener("click", async function(){
+    var uid = uidEl.value.trim();
+    if (!uid) return say("先把账号填上", "bad");
+    var payload = {action: "reset_pwd", uid: uid};
+    if (!mailBox.classList.contains("hide") && mailEl.value.trim()) payload.email = mailEl.value.trim();
+
+    goBtn.disabled = true; say("正在处理…");
+    try{
+      var j = await call(payload);
+      if (j.ok){
+        doneMail.textContent = j.to || "你的邮箱";
+        doneCard.classList.remove("hide");
+        document.querySelector(".card").classList.add("hide");
+        return;
+      }
+      if (j.error === "need_email"){
+        say("");
+        askMail(j.hint || HINT);
+        return;
+      }
+      if (String(j.error || "").indexOf("刚发过") === 0){
+        say(j.error, "bad");
+        return;
+      }
+      say(j.error || "没成功，稍后再试", "bad");
+    }catch(e){
+      say("网络不给力，再试一次", "bad");
+    }finally{
+      goBtn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
