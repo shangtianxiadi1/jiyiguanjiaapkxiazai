@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>记忆管家 · 网页版</title>
+<link rel="icon" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qo38bi5JzoR6UZxTzCAcbETTnhh">
+<style>
+  :root{
+    --bg:#F3F0E9; --surface:#FFFDF8; --ink:#1C2321; --muted:#6D7A74;
+    --faint:#98A49E; --line:#E2DBD0; --accent:#2F5D50; --soft:#E4EDE8;
+    --max:720px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    line-height:1.65; padding-bottom:32px;
+  }
+  img{display:block;max-width:100%}
+  .nav{
+    position:sticky; top:0; z-index:20;
+    background:rgba(243,240,233,.94); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{max-width:var(--max); margin:0 auto; padding:10px 16px 0;
+    display:flex; align-items:center; gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+  .brand img{width:26px;height:26px;border-radius:7px}
+  .brand b{font-size:14.5px;letter-spacing:.5px;white-space:nowrap}
+  .tabs{display:flex;gap:2px;width:100%;max-width:var(--max);margin:8px auto 0;padding:0 10px}
+  .tabs a{flex:1; text-align:center; padding:9px 4px 11px;
+    font-size:13px; color:var(--muted); text-decoration:none;
+    border-bottom:2px solid transparent; transition:color .15s,border-color .15s; white-space:nowrap}
+  .tabs a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+
+  main{max-width:var(--max);margin:0 auto;padding:0 16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  h2{font-size:17px;margin:0 0 4px;letter-spacing:.3px}
+  h3{font-size:14px;margin:0 0 2px}
+  p{margin:0;font-size:13.5px;color:var(--muted)}
+  .sub{font-size:12.5px;color:var(--faint)}
+  .stack{display:flex;flex-direction:column;gap:12px}
+
+  .hero{text-align:center;padding:26px 16px 20px}
+  .hero img{width:74px;height:74px;border-radius:19px;margin:0 auto 14px;
+    box-shadow:0 12px 26px -14px rgba(28,35,33,.7)}
+  .hero h1{font-size:22px;margin:0 0 6px;letter-spacing:1px}
+  .hero p{font-size:13px;max-width:340px;margin:0 auto}
+
+  .ver{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .ver b{font-size:26px;letter-spacing:.5px}
+  .ver span{font-size:12.5px;color:var(--faint)}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:15px;border-radius:13px;border:0;cursor:pointer;
+    font-size:15.5px;font-weight:600;letter-spacing:.4px;text-decoration:none;
+    background:var(--accent);color:#fff;transition:transform .12s,opacity .12s;
+  }
+  .btn:active{transform:scale(.985);opacity:.92}
+  .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .hint{margin-top:10px;font-size:11.5px;color:var(--faint);text-align:center;line-height:1.7}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .steps li{counter-increment:s;position:relative;padding-left:28px;font-size:13px;color:var(--muted)}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:19px;height:19px;
+    border-radius:50%;background:var(--soft);color:var(--accent);font-size:11.5px;font-weight:700;
+    display:flex;align-items:center;justify-content:center}
+  footer{max-width:var(--max);margin:26px auto 0;padding:16px;text-align:center;font-size:11px;color:var(--faint)}
+  footer a{color:var(--accent);text-decoration:none}
+
+  /* AI 助手页 */
+  .login-wrap{display:flex;flex-direction:column;gap:11px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:var(--faint);letter-spacing:.5px}
+  .field input{
+    width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-size:15px;outline:none;
+    font-family:inherit;
+  }
+  .field input:focus{border-color:var(--accent)}
+  .msgline{font-size:12.5px;color:var(--muted);min-height:18px;text-align:center}
+  .msgline.err{color:#B4443B}
+  .head{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    font-size:12.5px;color:var(--muted)
+  }
+  .head b{color:var(--ink);font-size:14px}
+  .pill{background:var(--soft);color:var(--accent);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600}
+  .pill.gray{background:#EDEAE3;color:var(--faint);font-weight:500}
+  .ghost{
+    margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:10px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit
+  }
+  .chatbox{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .bubble{
+    max-width:88%;padding:11px 13px;border-radius:14px;font-size:13.8px;line-height:1.72;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .bubble.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
+  .bubble.ai{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .bubble.ai .by{display:block;margin-top:6px;font-size:10.5px;color:var(--faint)}
+  .composer{display:flex;gap:8px;margin-top:12px;align-items:flex-end}
+  .composer textarea{
+    flex:1;min-height:46px;max-height:120px;padding:12px 13px;border-radius:13px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    font-size:14.5px;font-family:inherit;resize:none;outline:none;line-height:1.5;
+  }
+  .composer textarea:focus{border-color:var(--accent)}
+  .send{
+    width:auto;padding:12px 18px;border-radius:13px;border:0;background:var(--accent);color:#fff;
+    font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit
+  }
+  .send[disabled]{opacity:.45;cursor:default}
+  .bar{height:6px;border-radius:999px;background:#EDEAE3;overflow:hidden;margin-top:7px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .hide{display:none!important}
+
+  /* 网页版入口条（导航栏上面那行） */
+  .webbar{
+    display:flex;align-items:center;gap:8px;justify-content:space-between;
+    max-width:var(--max);margin:8px auto 0;padding:9px 14px;
+    background:linear-gradient(90deg,rgba(47,93,80,.10),rgba(47,93,80,.02));
+    border:1px solid rgba(47,93,80,.18);border-radius:12px;
+    text-decoration:none;color:var(--accent);font-size:12.5px;line-height:1.4;
+  }
+  .webbar span{flex:1;min-width:0}
+  .webbar b{white-space:nowrap;font-size:12.5px}
+  .webbar:active{opacity:.85}
+  .webbar.on{background:linear-gradient(90deg,rgba(47,93,80,.18),rgba(47,93,80,.06));border-color:rgba(47,93,80,.3)}
+
+  /* 网页版功能宫格 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .tile{
+    display:flex;flex-direction:column;gap:2px;text-decoration:none;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:15px 14px;color:inherit
+  }
+  .tile:active{background:#FAF7EF}
+  .tile .ico{font-size:20px;line-height:1.2;margin-bottom:4px}
+  .tile b{font-size:14.5px}
+  .tile .tnum{font-size:12px;color:var(--accent);font-weight:600}
+  .tile p{margin-top:4px;font-size:11.5px}
+  @media (max-width:360px){ .grid{grid-template-columns:1fr} }
+
+  /* 日志心情选择 */
+  .toolbar-chip{
+    padding:8px 12px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);color:var(--muted);font-size:12.5px;cursor:pointer;font-family:inherit
+  }
+  .toolbar-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-in">
+    <div class="brand">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qo38bi5JzoR6UZxTzCAcbETTnhh" alt="记忆管家">
+      <b>记忆管家 · 网页版</b>
+    </div>
+  </div>
+  <a class="webbar on" href="./web.html">
+    <span>你在用网页版 · 所有主功能都在浏览器里</span><b>刷新 ›</b>
+  </a>
+  <nav class="tabs">
+    <a href="./index.html">应用下载</a>
+    <a href="./notice.html">更新公告</a>
+    <a href="./history.html">历史版本</a>
+    <a href="./assistant.html">AI助手</a>
+    <a href="./about.html">关于</a>
+  </nav>
+</div>
+
+<main>
+  <!-- 未登录 -->
+  <div class="card hide" id="loginCard" style="margin-top:16px">
+    <h2>登录网页版</h2>
+    <p class="sub" style="margin-bottom:14px">用记忆管家账号登录。账号密码交给云中转核验，网页里不保存任何云盘凭据。</p>
+    <div class="login-wrap">
+      <div class="field"><label>账号（uid）</label>
+        <input id="uid" type="text" autocomplete="username" placeholder="手机号或小号 uid"></div>
+      <div class="field"><label>密码</label>
+        <input id="pwd" type="password" autocomplete="current-password" placeholder="账号密码"></div>
+      <button class="btn" id="loginBtn">登录</button>
+      <div class="msgline" id="loginMsg"></div>
+    </div>
+  </div>
+
+  <!-- 功能首页 -->
+  <div id="homeView" style="margin-top:16px">
+    <div class="card">
+      <div class="row">
+        <b id="whoami" style="font-size:15px">—</b>
+        <span class="pill" id="quotaTag">额度读取中</span>
+        <button class="ghost" id="logoutBtn">退出</button>
+      </div>
+      <p class="sub" style="margin-top:8px">电脑、平板、别人的手机，只要能开浏览器就能用；数据跟 App 同一个账号，笔记和日志都存在云端。</p>
+    </div>
+
+    <div class="grid">
+      <a class="tile" href="./notes.html">
+        <div class="ico">📝</div>
+        <b>笔记</b>
+        <span class="tnum" id="nNotes">—</span>
+        <p class="sub">写、改、搜、删，按文件夹归</p>
+      </a>
+      <a class="tile" href="./journals.html">
+        <div class="ico">📔</div>
+        <b>日志</b>
+        <span class="tnum" id="nJournals">—</span>
+        <p class="sub">按日期记，带心情标签</p>
+      </a>
+      <a class="tile" href="./assistant.html">
+        <div class="ico">💬</div>
+        <b>AI 助手</b>
+        <span class="tnum" id="nQuota">—</span>
+        <p class="sub">小泥，和 App 共用额度</p>
+      </a>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>手机端</h3>
+      <p class="sub" style="margin-top:6px">安卓装 App（本地模型 + 离线笔记），网页版和 App 用同一账号；App 里「其他 → 云端笔记」可以把本机笔记整库传上来或拉回去。</p>
+      <a class="btn" href="./index.html" style="margin-top:12px">去下载 App</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>记忆管家 · <a href="https://github.com/shangtianxiadi1">@灼泥</a></p>
+</footer>
+
+<script>
+const API = "https://iiybspwrelzhitqhqnzz.supabase.co/functions/v1/ai-proxy";
+const LS_TOK = "jygjAiTok", LS_UID = "jygjAiUid";
+const $ = (id) => document.getElementById(id);
+
+function tok() { return localStorage.getItem(LS_TOK) || ""; }
+function setMsg(id, text, err) {
+  const el = $(id);
+  el.textContent = text || "";
+  el.className = "msgline" + (err ? " err" : "");
+}
+function show(which) {
+  $("loginCard").classList.toggle("hide", which !== "login");
+  $("homeView").classList.toggle("hide", which !== "home");
+}
+
+async function api(body) {
+  const r = await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  try { return await r.json(); } catch (e) { return { ok: 0, error: "服务端返回看不懂（HTTP " + r.status + "）" }; }
+}
+
+async function loadHome() {
+  $("whoami").textContent = localStorage.getItem(LS_UID) || "—";
+  const t = tok();
+  const [q, n, j] = await Promise.all([
+    api({ action: "quota", auth: t }),
+    api({ action: "notes_list", auth: t }),
+    api({ action: "journals_list", auth: t }),
+  ]);
+  if (q.ok) {
+    const total = (q.quota.g || 0) + (q.quota.b || 0);
+    $("quotaTag").textContent = "剩 " + total + " token";
+    $("nQuota").textContent = total + " token";
+  } else {
+    $("quotaTag").textContent = "额度未知";
+    $("nQuota").textContent = "—";
+  }
+  $("nNotes").textContent = n.ok ? (n.count + " 篇") : "—";
+  $("nJournals").textContent = j.ok ? (j.count + " 篇") : "—";
+  if (!q.ok && !n.ok && !j.ok) {
+    localStorage.removeItem(LS_TOK);
+    show("login");
+    setMsg("loginMsg", "登录状态过期了，重新登录一下", true);
+  }
+}
+
+async function doLogin() {
+  const uid = $("uid").value.trim();
+  const pwd = $("pwd").value;
+  if (!uid || !pwd) return setMsg("loginMsg", "账号和密码都填一下", true);
+  setMsg("loginMsg", "登录中…", false);
+  const j = await api({ action: "login", uid, pwd });
+  if (!j.ok) return setMsg("loginMsg", j.error || "登录失败", true);
+  localStorage.setItem(LS_TOK, j.token);
+  localStorage.setItem(LS_UID, j.uid);
+  $("pwd").value = "";
+  setMsg("loginMsg", "", false);
+  show("home");
+  await loadHome();
+}
+
+$("loginBtn").onclick = doLogin;
+$("pwd").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+$("logoutBtn").onclick = () => {
+  localStorage.removeItem(LS_TOK);
+  localStorage.removeItem(LS_UID);
+  show("login");
+  setMsg("loginMsg", "已退出", false);
+};
+
+(async function boot() {
+  if (!tok()) { show("login"); return; }
+  show("home");
+  await loadHome();
+})();
+</script>
+
+</body>
+</html>
