@@ -16,6 +16,10 @@
     ".jgc-grid{position:relative;margin:0 auto}" +
     ".jgc-slot{position:absolute;box-sizing:border-box;border:1px dashed rgba(255,255,255,.35);border-radius:4px;display:flex;align-items:center;justify-content:center}" +
     ".jgc-slot img{width:100%;height:100%;border-radius:3px}" +
+    ".jgc-track{position:relative;margin-top:12px;height:44px;border-radius:10px;background:#111722;border:1px solid #2a3140;overflow:hidden;user-select:none;touch-action:none}" +
+    ".jgc-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(47,107,255,.28)}" +
+    ".jgc-handle{position:absolute;top:2px;left:2px;height:38px;width:104px;border-radius:8px;background:#2f6bff;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;-webkit-user-drag:none;box-shadow:0 2px 10px rgba(0,0,0,.45);z-index:2}" +
+    ".jgc-hint{font-size:12px;color:#8d98ab;margin-top:8px;text-align:center}" +
     ".jgc-tray{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}" +
     ".jgc-tile{width:52px;height:52px;border-radius:6px;overflow:hidden;border:2px solid transparent;cursor:pointer;position:relative}" +
     ".jgc-tile img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}" +
@@ -93,8 +97,8 @@
       function buildSlider(chal, board, msg, answer, okBtn) {
         var titleEl = panel.querySelector(".jgc-title");
         var subEl = panel.querySelector(".jgc-sub");
-        titleEl.textContent = "拖动拼块到缺口";
-        subEl.textContent = "手指按住小方块，沿图左右拖动，对准缺口后松手，再点「完成校验」。整张图也能按，按下就跟着走。";
+        titleEl.textContent = "拖动下面的滑块，把拼块对齐缺口";
+        subEl.textContent = "手指按住底部的滑块条，向右拖，上面的小方块会跟着走；对准缺口后松手，再点「完成校验」。";
 
         var bg = document.createElement("img");
         bg.src = chal.bg;
@@ -107,65 +111,76 @@
         piece.draggable = false;
         board.appendChild(piece);
 
-        var scale = 0, posX = 0, dragging = false, grabDX = 0;
+        var track = document.createElement("div");
+        track.className = "jgc-track";
+        var fill = document.createElement("div");
+        fill.className = "jgc-fill";
+        var handle = document.createElement("div");
+        handle.className = "jgc-handle";
+        handle.textContent = "拖动滑块";
+        track.appendChild(fill);
+        track.appendChild(handle);
+        panel.insertBefore(track, msg);
+
+        var hint = document.createElement("div");
+        hint.className = "jgc-hint";
+        hint.textContent = "按住滑块往右拖";
+        panel.insertBefore(hint, msg);
+
+        var scale = 0, ratio = 0;
 
         function layout() {
-          var cw = board.clientWidth || board.parentNode.clientWidth;
+          var cw = board.clientWidth;
           if (!cw) return;
           scale = cw / chal.bw;
           piece.style.width = (chal.pw * scale) + "px";
           piece.style.height = (chal.ph * scale) + "px";
           piece.style.top = (chal.py * scale) + "px";
-          piece.style.left = posX + "px";
+          apply();
         }
 
-        function setX(clientX) {
-          if (!scale) layout();
-          if (!scale) return;
-          var rect = board.getBoundingClientRect();
-          var max = board.clientWidth - chal.pw * scale;
-          var nx = clientX - rect.left - grabDX;
-          posX = Math.max(0, Math.min(max, nx));
-          piece.style.left = posX + "px";
-          answer.captcha_x = Math.round(posX / scale);
+        function apply() {
+          var cw = board.clientWidth || 0;
+          var tw = track.clientWidth || 0;
+          if (!cw || !tw) return;
+          var pieceMax = Math.max(0, cw - chal.pw * scale);
+          var handleMax = Math.max(0, tw - handle.offsetWidth - 4);
+          var px = ratio * pieceMax;
+          piece.style.left = px + "px";
+          handle.style.left = (2 + ratio * handleMax) + "px";
+          fill.style.width = (2 + ratio * handleMax + handle.offsetWidth / 2) + "px";
+          answer.captcha_x = Math.round(px / (scale || 1));
         }
 
-        function onDown(e) {
+        var dragging = false, startX = 0, startRatio = 0;
+
+        handle.addEventListener("pointerdown", function (e) {
           e.preventDefault();
           dragging = true;
-          var rect = board.getBoundingClientRect();
-          var pl = parseFloat(piece.style.left) || 0;
-          var px = e.clientX - rect.left;
-          // 按在方块上就保持相对位置，按在别处就直接跳过去跟着拖
-          grabDX = (px >= pl && px <= pl + chal.pw * scale) ? px - pl : chal.pw * scale / 2;
-          setX(e.clientX);
-          try { board.setPointerCapture(e.pointerId); } catch (err) { }
-          piece.style.cursor = "grabbing";
-        }
-
-        function onMove(e) {
+          startX = e.clientX;
+          startRatio = ratio;
+          try { handle.setPointerCapture(e.pointerId); } catch (err) { }
+          handle.style.cursor = "grabbing";
+        });
+        handle.addEventListener("pointermove", function (e) {
           if (!dragging) return;
           e.preventDefault();
-          setX(e.clientX);
-        }
-
-        function onUp() {
+          var tw = track.clientWidth || 1;
+          var handleMax = Math.max(1, tw - handle.offsetWidth - 4);
+          ratio = Math.max(0, Math.min(1, startRatio + (e.clientX - startX) / handleMax));
+          apply();
+          hint.textContent = ratio >= 1 ? "拖到头了，没对准就往回挪一点" : "按住滑块往右拖";
+        });
+        handle.addEventListener("pointerup", function () {
           dragging = false;
-          piece.style.cursor = "grab";
-        }
+          handle.style.cursor = "grab";
+        });
+        handle.addEventListener("pointercancel", function () { dragging = false; });
 
-        board.addEventListener("pointerdown", onDown);
-        board.addEventListener("pointermove", onMove);
-        board.addEventListener("pointerup", onUp);
-        board.addEventListener("pointercancel", onUp);
-        board.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
-        board.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
-
-        function ready() { layout(); answer.captcha_x = Math.round(posX / scale); }
-        if (bg.complete && bg.naturalWidth) ready();
-        bg.addEventListener("load", ready);
-        window.addEventListener("resize", function () { layout(); });
-        setTimeout(function () { layout(); answer.captcha_x = Math.round(posX / (scale || 1)); }, 60);
+        if (bg.complete && bg.naturalWidth) layout();
+        bg.addEventListener("load", layout);
+        window.addEventListener("resize", layout);
+        setTimeout(layout, 60);
       }
 
       function buildJigsaw(chal, board, panel, msg, answer, okBtn) {
