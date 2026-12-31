@@ -72,12 +72,12 @@
         <input id="uid" type="text" autocomplete="username" placeholder="例如 13800000000" value="">
       </div>
 
-      <div id="mailBox" class="hide field">
+      <div id="mailBox" class="field">
         <label>接收密码的邮箱</label>
         <input id="mail" type="email" autocomplete="email" placeholder="例如 12345678@qq.com">
       </div>
 
-      <div id="mailHint" class="hide hintbox"></div>
+      <div id="mailHint" class="hintbox">随机密码就发到这个邮箱。如果你没用过邮箱，那就按 QQ 算：填你的 QQ 号 + @qq.com 即可。</div>
 
       <button class="btn" id="goBtn">重置随机密码</button>
       <div class="msg" id="msg"></div>
@@ -135,11 +135,18 @@
     return await r.json();
   }
 
+  uidEl.addEventListener("blur", function(){
+    var v = uidEl.value.trim();
+    if (/^\d{6,}$/.test(v) && !mailEl.value.trim()) mailEl.value = v + "@qq.com";
+  });
+
   goBtn.addEventListener("click", async function(){
     var uid = uidEl.value.trim();
     if (!uid) return say("先把账号填上", "bad");
-    var payload = {action: "reset_pwd", uid: uid};
-    if (!mailBox.classList.contains("hide") && mailEl.value.trim()) payload.email = mailEl.value.trim();
+    var mail = mailEl.value.trim();
+    if (!mail) return say("再填一个接收密码的邮箱", "bad");
+    if (mail.indexOf("@") < 1 || mail.split("@")[1].indexOf(".") < 0) return say("邮箱格式好像不对，检查一下", "bad");
+    var payload = {action: "reset_pwd", uid: uid, email: mail};
 
     goBtn.disabled = true; say("正在处理…");
     try{
@@ -151,8 +158,8 @@
         return;
       }
       if (j.error === "need_email"){
-        say("");
-        askMail(j.hint || HINT);
+        say("邮箱没填上，再补一个", "bad");
+        mailEl.focus();
         return;
       }
       if (String(j.error || "").indexOf("刚发过") === 0){
