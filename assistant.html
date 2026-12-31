@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>记忆管家 · AI助手</title>
+<link rel="icon" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qo38bi5JzoR6UZxTzCAcbETTnhh">
+<style>
+  :root{
+    --bg:#F3F0E9; --surface:#FFFDF8; --ink:#1C2321; --muted:#6D7A74;
+    --faint:#98A49E; --line:#E2DBD0; --accent:#2F5D50; --soft:#E4EDE8;
+    --max:720px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    line-height:1.65; padding-bottom:32px;
+  }
+  img{display:block;max-width:100%}
+  .nav{
+    position:sticky; top:0; z-index:20;
+    background:rgba(243,240,233,.94); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{max-width:var(--max); margin:0 auto; padding:10px 16px 0;
+    display:flex; align-items:center; gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+  .brand img{width:26px;height:26px;border-radius:7px}
+  .brand b{font-size:14.5px;letter-spacing:.5px;white-space:nowrap}
+  .tabs{display:flex;gap:2px;width:100%;max-width:var(--max);margin:8px auto 0;padding:0 10px}
+  .tabs a{flex:1; text-align:center; padding:9px 4px 11px;
+    font-size:13px; color:var(--muted); text-decoration:none;
+    border-bottom:2px solid transparent; transition:color .15s,border-color .15s; white-space:nowrap}
+  .tabs a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+
+  main{max-width:var(--max);margin:0 auto;padding:0 16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  h2{font-size:17px;margin:0 0 4px;letter-spacing:.3px}
+  h3{font-size:14px;margin:0 0 2px}
+  p{margin:0;font-size:13.5px;color:var(--muted)}
+  .sub{font-size:12.5px;color:var(--faint)}
+  .stack{display:flex;flex-direction:column;gap:12px}
+
+  .hero{text-align:center;padding:26px 16px 20px}
+  .hero img{width:74px;height:74px;border-radius:19px;margin:0 auto 14px;
+    box-shadow:0 12px 26px -14px rgba(28,35,33,.7)}
+  .hero h1{font-size:22px;margin:0 0 6px;letter-spacing:1px}
+  .hero p{font-size:13px;max-width:340px;margin:0 auto}
+
+  .ver{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .ver b{font-size:26px;letter-spacing:.5px}
+  .ver span{font-size:12.5px;color:var(--faint)}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:15px;border-radius:13px;border:0;cursor:pointer;
+    font-size:15.5px;font-weight:600;letter-spacing:.4px;text-decoration:none;
+    background:var(--accent);color:#fff;transition:transform .12s,opacity .12s;
+  }
+  .btn:active{transform:scale(.985);opacity:.92}
+  .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .hint{margin-top:10px;font-size:11.5px;color:var(--faint);text-align:center;line-height:1.7}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .steps li{counter-increment:s;position:relative;padding-left:28px;font-size:13px;color:var(--muted)}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:19px;height:19px;
+    border-radius:50%;background:var(--soft);color:var(--accent);font-size:11.5px;font-weight:700;
+    display:flex;align-items:center;justify-content:center}
+  footer{max-width:var(--max);margin:26px auto 0;padding:16px;text-align:center;font-size:11px;color:var(--faint)}
+  footer a{color:var(--accent);text-decoration:none}
+
+  /* AI 助手页 */
+  .login-wrap{display:flex;flex-direction:column;gap:11px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:var(--faint);letter-spacing:.5px}
+  .field input{
+    width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-size:15px;outline:none;
+    font-family:inherit;
+  }
+  .field input:focus{border-color:var(--accent)}
+  .msgline{font-size:12.5px;color:var(--muted);min-height:18px;text-align:center}
+  .msgline.err{color:#B4443B}
+  .head{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    font-size:12.5px;color:var(--muted)
+  }
+  .head b{color:var(--ink);font-size:14px}
+  .pill{background:var(--soft);color:var(--accent);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600}
+  .pill.gray{background:#EDEAE3;color:var(--faint);font-weight:500}
+  .ghost{
+    margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:10px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit
+  }
+  .chatbox{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .bubble{
+    max-width:88%;padding:11px 13px;border-radius:14px;font-size:13.8px;line-height:1.72;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .bubble.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
+  .bubble.ai{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .bubble.ai .by{display:block;margin-top:6px;font-size:10.5px;color:var(--faint)}
+  .composer{display:flex;gap:8px;margin-top:12px;align-items:flex-end}
+  .composer textarea{
+    flex:1;min-height:46px;max-height:120px;padding:12px 13px;border-radius:13px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    font-size:14.5px;font-family:inherit;resize:none;outline:none;line-height:1.5;
+  }
+  .composer textarea:focus{border-color:var(--accent)}
+  .send{
+    width:auto;padding:12px 18px;border-radius:13px;border:0;background:var(--accent);color:#fff;
+    font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit
+  }
+  .send[disabled]{opacity:.45;cursor:default}
+  .bar{height:6px;border-radius:999px;background:#EDEAE3;overflow:hidden;margin-top:7px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-in">
+    <div class="brand">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qo38bi5JzoR6UZxTzCAcbETTnhh" alt="记忆管家">
+      <b>记忆管家</b>
+    </div>
+  </div>
+  <nav class="tabs">
+    <a href="./index.html">应用下载</a>
+    <a href="./notice.html">更新公告</a>
+    <a href="./history.html">历史版本</a>
+    <a href="./assistant.html" class="on">AI助手</a>
+    <a href="./about.html">关于</a>
+  </nav>
+</div>
+
+<main>
+  <div class="stack" style="margin-top:16px">
+
+    <!-- 未登录 -->
+    <div class="card" id="loginCard">
+      <h2>登录</h2>
+      <p class="sub" style="margin-bottom:14px">用记忆管家账号登录，网页版小泥和 App 共用同一份额度。</p>
+      <div class="login-wrap">
+        <div class="field">
+          <label>账号（uid）</label>
+          <input id="uid" type="text" inputmode="text" autocomplete="username" placeholder="手机号或小号 uid">
+        </div>
+        <div class="field">
+          <label>密码</label>
+          <input id="pwd" type="password" autocomplete="current-password" placeholder="账号密码">
+        </div>
+        <button class="btn" id="loginBtn">登录</button>
+        <div class="msgline" id="loginMsg"></div>
+      </div>
+    </div>
+
+    <!-- 已登录 -->
+    <div class="card hide" id="chatCard">
+      <div class="head">
+        <b id="whoami">—</b>
+        <span class="pill gray" id="vipTag">免费版</span>
+        <span class="pill" id="quotaTag">额度读取中</span>
+        <button class="ghost" id="logoutBtn">退出</button>
+      </div>
+      <div class="bar"><i id="quotaBar"></i></div>
+      <div class="sub" style="margin-top:6px" id="quotaHint">今日赠送额度每天 0 点（北京时间）重置，兑换余额不会清零。</div>
+
+      <div class="chatbox" id="chatbox"></div>
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="问小泥点什么…"></textarea>
+        <button class="send" id="sendBtn">发送</button>
+      </div>
+      <div class="msgline" id="chatMsg"></div>
+    </div>
+
+    <div class="card">
+      <h3>说明</h3>
+      <p style="margin-top:6px" class="sub">
+        网页版小泥走同一套云中转，问答扣的是同一个账号的额度：<b>每日赠送 + 兑换余额</b>，以云端账本为准，
+        手机 App 与网页看到的是同一个数。额度算完后才会把回答给你。
+      </p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>记忆管家 · <a href="https://github.com/shangtianxiadi1">@灼泥</a></p>
+</footer>
+
+<script>
+const API = "https://iiybspwrelzhitqhqnzz.supabase.co/functions/v1/ai-proxy";
+const LS_TOK = "jygjAiTok", LS_UID = "jygjAiUid", LS_VIP = "jygjAiVip";
+
+const $ = (id) => document.getElementById(id);
+const loginCard = $("loginCard"), chatCard = $("chatCard");
+const loginMsg = $("loginMsg"), chatMsg = $("chatMsg");
+const chatbox = $("chatbox"), inputEl = $("input"), sendBtn = $("sendBtn");
+
+let history = [];
+let busy = false;
+
+function setMsg(el, text, isErr) {
+  el.textContent = text || "";
+  el.className = "msgline" + (isErr ? " err" : "");
+}
+
+function save(tok, uid, vip) {
+  if (tok) {
+    localStorage.setItem(LS_TOK, tok);
+    localStorage.setItem(LS_UID, uid);
+    localStorage.setItem(LS_VIP, vip ? "1" : "0");
+  } else {
+    localStorage.removeItem(LS_TOK);
+    localStorage.removeItem(LS_UID);
+    localStorage.removeItem(LS_VIP);
+  }
+}
+
+function paintQuota(q, cap, vip) {
+  $("whoami").textContent = localStorage.getItem(LS_UID) || "—";
+  $("vipTag").textContent = vip ? "VIP" : "免费版";
+  $("vipTag").className = "pill" + (vip ? "" : " gray");
+  if (!q) { $("quotaTag").textContent = "额度未知"; return; }
+  const total = (q.g || 0) + (q.b || 0);
+  $("quotaTag").textContent = "剩 " + total + " token";
+  const pct = cap ? Math.max(0, Math.min(100, Math.round((q.g / cap) * 100))) : 0;
+  $("quotaBar").style.width = pct + "%";
+  $("quotaHint").textContent = "今日赠送剩 " + (q.g || 0) + " / " + cap + "，兑换余额 " + (q.b || 0) + " token。每天 0 点（北京时间）赠送额度重置，兑换余额不清零。";
+}
+
+function addBubble(role, text, by) {
+  const d = document.createElement("div");
+  d.className = "bubble " + (role === "me" ? "me" : "ai");
+  d.textContent = text;
+  if (by) {
+    const s = document.createElement("span");
+    s.className = "by";
+    s.textContent = "小泥 · " + by;
+    d.appendChild(s);
+  }
+  chatbox.appendChild(d);
+  chatbox.scrollTop = chatbox.scrollHeight;
+  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  return d;
+}
+
+async function api(body) {
+  const r = await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  let j = null;
+  try { j = await r.json(); } catch (e) { j = { ok: 0, error: "服务端返回看不懂（HTTP " + r.status + "）" }; }
+  return j;
+}
+
+function enterChat() {
+  loginCard.classList.add("hide");
+  chatCard.classList.remove("hide");
+  if (!chatbox.childElementCount) addBubble("ai", "我是小泥。想问点什么？", "");
+}
+
+async function refreshQuota() {
+  const tok = localStorage.getItem(LS_TOK);
+  if (!tok) return;
+  const j = await api({ action: "quota", auth: tok });
+  if (j.ok) paintQuota(j.quota, j.cap, j.vip);
+}
+
+async function doLogin() {
+  const uid = $("uid").value.trim();
+  const pwd = $("pwd").value;
+  if (!uid || !pwd) return setMsg(loginMsg, "账号和密码都填一下", true);
+  setMsg(loginMsg, "登录中…", false);
+  $("loginBtn").disabled = true;
+  try {
+    const j = await api({ action: "login", uid, pwd });
+    if (!j.ok) return setMsg(loginMsg, j.error || "登录失败", true);
+    save(j.token, j.uid, j.vip);
+    paintQuota(j.quota, j.cap, j.vip);
+    setMsg(loginMsg, "", false);
+    $("pwd").value = "";
+    enterChat();
+  } catch (e) {
+    setMsg(loginMsg, "连不上服务端，检查网络后再试", true);
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+}
+
+async function send() {
+  if (busy) return;
+  const text = inputEl.value.trim();
+  if (!text) return;
+  const tok = localStorage.getItem(LS_TOK);
+  if (!tok) { save(null); location.reload(); return; }
+  inputEl.value = "";
+  inputEl.style.height = "auto";
+  addBubble("me", text);
+  history.push({ role: "user", content: text });
+  busy = true;
+  sendBtn.disabled = true;
+  const pending = addBubble("ai", "小泥正在想…", "");
+  try {
+    const j = await api({ auth: tok, messages: history.slice(-8) });
+    if (j.ok && j.text) {
+      pending.remove();
+      addBubble("ai", j.text, j.by || "");
+      history.push({ role: "assistant", content: j.text });
+      if (j.quota) paintQuota(j.quota, j.cap, localStorage.getItem(LS_VIP) === "1");
+      setMsg(chatMsg, "", false);
+    } else {
+      pending.remove();
+      const why = j.error || "没拿到回答";
+      addBubble("ai", "这次没答上来：" + why.slice(0, 160), "");
+      if (j.quota) paintQuota(j.quota, j.cap, localStorage.getItem(LS_VIP) === "1");
+      if (/unauthorized|token/i.test(why)) {
+        save(null);
+        setMsg(chatMsg, "登录状态过期了，重新登录一下", true);
+        chatCard.classList.add("hide");
+        loginCard.classList.remove("hide");
+      }
+    }
+  } catch (e) {
+    pending.remove();
+    addBubble("ai", "网络断了，没连上服务端", "");
+  } finally {
+    busy = false;
+    sendBtn.disabled = false;
+  }
+}
+
+$("loginBtn").onclick = doLogin;
+$("pwd").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+$("uid").addEventListener("keydown", (e) => { if (e.key === "Enter") $("pwd").focus(); });
+sendBtn.onclick = send;
+inputEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+inputEl.addEventListener("input", () => {
+  inputEl.style.height = "auto";
+  inputEl.style.height = Math.min(120, inputEl.scrollHeight) + "px";
+});
+$("logoutBtn").onclick = () => {
+  save(null); history = []; chatbox.innerHTML = "";
+  chatCard.classList.add("hide"); loginCard.classList.remove("hide");
+  setMsg(loginMsg, "已退出", false);
+};
+
+(async function boot() {
+  const tok = localStorage.getItem(LS_TOK);
+  if (!tok) return;
+  const j = await api({ action: "quota", auth: tok });
+  if (j.ok) {
+    paintQuota(j.quota, j.cap, j.vip);
+    enterChat();
+    refreshQuota();
+  } else {
+    save(null);
+  }
+})();
+</script>
+
+</body>
+</html>
