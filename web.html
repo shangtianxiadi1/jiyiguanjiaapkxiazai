@@ -307,8 +307,24 @@ async function doLogin() {
   const uid = $("uid").value.trim();
   const pwd = $("pwd").value;
   if (!uid || !pwd) return setMsg("loginMsg", "账号和密码都填一下", true);
+  setMsg("loginMsg", "先过一下人机校验…", false);
+  let cap = null;
+  try { cap = await JygjCaptcha.solve(); } catch (e) { cap = null; }
+  if (!cap) return setMsg("loginMsg", "已取消，再点一次「登录」重来", true);
   setMsg("loginMsg", "登录中…", false);
-  const j = await api({ action: "login", uid, pwd });
+  let j = await api({ action: "login", uid, pwd, ui: 1,
+    captcha: cap.captcha, captcha_x: cap.captcha_x, captcha_order: cap.captcha_order });
+
+  // 这个账号最近登录太频繁，这次要过九宫格；前端拿不到就直接再来一轮
+  if (j.ok === 0 && j.need_captcha && /九宫格/.test(j.hint || "")) {
+    setMsg("loginMsg", "这个账号最近登录有点频繁，这次要过九宫格…", false);
+    let cap2 = null;
+    try { cap2 = await JygjCaptcha.solve({ force: "jigsaw" }); } catch (e) { cap2 = null; }
+    if (!cap2) return setMsg("loginMsg", "已取消，再点一次「登录」重来", true);
+    j = await api({ action: "login", uid, pwd, ui: 1,
+      captcha: cap2.captcha, captcha_x: cap2.captcha_x, captcha_order: cap2.captcha_order });
+  }
+  if (j.ok === 0 && j.need_captcha) return setMsg("loginMsg", "人机校验没过：" + (j.hint || "再来一次"), true);
   if (!j.ok) return setMsg("loginMsg", j.error || "登录失败", true);
   localStorage.setItem(LS_TOK, j.token);
   localStorage.setItem(LS_UID, j.uid);

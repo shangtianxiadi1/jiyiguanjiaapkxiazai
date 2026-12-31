@@ -75,6 +75,12 @@
         <input id="mail" type="email" autocomplete="email" placeholder="例如 12345678@qq.com">
       </div>
 
+      <button class="btn" id="sendBtn" style="background:#E4EDE8;color:#2F5D50">发送邮箱验证码</button>
+      <div class="field" id="codeBox">
+        <label>邮件里的 6 位验证码（填了邮箱就得验）</label>
+        <input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="例如 482915">
+      </div>
+
       <div class="field">
         <label>密码（至少 6 位）</label>
         <input id="pwd" type="password" autocomplete="new-password" placeholder="自己想一个，别用太简单的">
@@ -141,6 +147,7 @@
     var pwd2 = $("pwd2").value;
     var q = $("q").value.trim();
     var a = $("a").value.trim();
+    var code = $("code").value.trim();
 
     if (!phone && !mail) return say("手机号和邮箱至少填一个", "bad");
     if (phone && !/^1\d{10}$/.test(phone)) return say("手机号要是 11 位数字", "bad");
@@ -148,39 +155,72 @@
     if (pwd.length < 6) return say("密码至少 6 位", "bad");
     if (pwd !== pwd2) return say("两遍密码不一样", "bad");
     if ((q && !a) || (!q && a)) return say("密保问题和答案要么都填，要么都空着", "bad");
+    if (mail && !code) return say("先点「发送邮箱验证码」，把邮件里的 6 位数填进来", "bad");
 
     goBtn.disabled = true;
-    say("先过一下人机校验…", "");
-    var cap = null;
-    try { cap = await JygjCaptcha.solve(); } catch (e) { cap = null; }
-    if (!cap) { goBtn.disabled = false; return say("已取消，再点一次「注册」重来", "bad"); }
 
-    say("正在创建账号…", "");
-    var r;
-    try {
-      r = await fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "register", phone: phone, email: mail, pwd: pwd, q: q, a: a,
-          captcha: cap.captcha, captcha_x: cap.captcha_x, captcha_order: cap.captcha_order
-        })
-      });
-    } catch (e) {
-      goBtn.disabled = false;
-      return say("连不上云端，检查网络后重试", "bad");
+    async function send(cap) {
+      var body = { action: "register", phone: phone, email: mail, pwd: pwd, q: q, a: a, code: code };
+      if (cap) {
+        body.captcha = cap.captcha; body.captcha_x = cap.captcha_x; body.captcha_order = cap.captcha_order;
+      }
+      var r;
+      try {
+        r = await fetch(API, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+        });
+      } catch (e) { return { ok: 0, error: "连不上云端，检查网络后重试" }; }
+      try { return await r.json(); } catch (e) { return { ok: 0, error: "服务端返回看不懂（HTTP " + r.status + "）" }; }
     }
-    var j;
-    try { j = await r.json(); } catch (e) { j = { ok: 0, error: "服务端返回看不懂（HTTP " + r.status + "）" }; }
+
+    // 邮箱注册、或这个手机号要开第 2 个号时才要滑块，服务端会回 need_captcha 告诉我们
+    say("正在创建账号…", "");
+    var j = await send(null);
+    if (j.error === "need_captcha") {
+      say("先过一下人机校验…", "");
+      var cap = null;
+      try { cap = await JygjCaptcha.solve(); } catch (e) { cap = null; }
+      if (!cap) { goBtn.disabled = false; return say("已取消，再点一次「注册」重来", "bad"); }
+      say("正在创建账号…", "");
+      j = await send(cap);
+      if (j.error === "need_captcha") { goBtn.disabled = false; return say("人机校验没过：" + (j.hint || "再来一次"), "bad"); }
+    }
     goBtn.disabled = false;
 
-    if (j.error === "need_captcha") return say("人机校验没过：" + (j.hint || "再来一次"), "bad");
     if (!j.ok) return say(j.error || "注册失败，稍后再试", "bad");
 
     $("formCard").classList.add("hide");
     $("doneCard").classList.remove("hide");
     $("doneUid").textContent = j.uid || "";
   }
+
+  var sendBtn = $("sendBtn");
+  sendBtn.onclick = async function(){
+    var mail = $("mail").value.trim();
+    if (!mail) return say("先用邮箱收验证码，或者只填手机号直接注册", "bad");
+    if (!/^\S+@\S+\.\S+$/.test(mail)) return say("邮箱格式不对", "bad");
+    sendBtn.disabled = true;
+    say("先过一下人机校验…", "");
+    var cap = null;
+    try { cap = await JygjCaptcha.solve(); } catch (e) { cap = null; }
+    if (!cap) { sendBtn.disabled = false; return say("已取消，再点一次「发送邮箱验证码」重来", "bad"); }
+    say("正在发验证码…", "");
+    var j;
+    try {
+      j = await fetch(API, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reg_code", email: mail,
+          captcha: cap.captcha, captcha_x: cap.captcha_x, captcha_order: cap.captcha_order })
+      }).then(function(r){ return r.json(); });
+    } catch (e) {
+      sendBtn.disabled = false;
+      return say("连不上云端，检查网络后重试", "bad");
+    }
+    sendBtn.disabled = false;
+    if (j.error === "need_captcha") return say("人机校验没过：" + (j.hint || "再来一次"), "bad");
+    if (!j.ok) return say(j.error || "验证码没发出去", "bad");
+    say("验证码已发到 " + (j.to || mail) + "，24 小时内有效，填进下面的框里再点「注册」", "good");
+  };
 
   goBtn.onclick = submit;
   $("pwd2").addEventListener("keydown", function(e){ if (e.key === "Enter") submit(); });

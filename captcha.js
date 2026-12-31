@@ -1,5 +1,6 @@
 /* 记忆管家 · 自研人机校验组件（滑动拼图 / 九宫格拼图）
  * 用法：var ans = await JygjCaptcha.solve();   ans = {captcha, captcha_x, captcha_order} 或 null(取消)
+ *       需要强制九宫格时：await JygjCaptcha.solve({force:"jigsaw"})
  * 服务端：云中转 action=captcha_new 下发挑战，答案封在 token 里；提交时带 captcha/captcha_x/captcha_order
  */
 (function () {
@@ -43,7 +44,8 @@
     }).then(function (r) { return r.json(); });
   }
 
-  function solve() {
+  function solve(opts) {
+    var forceKind = (opts && opts.force) || "";
     return new Promise(function (resolve) {
       var mask = document.createElement("div");
       mask.className = "jgc-mask";
@@ -268,7 +270,7 @@
       fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "captcha_new" })
+        body: JSON.stringify({ action: "captcha_new", force: forceKind })
       }).then(function (r) { return r.json(); }).then(function (chal) {
         if (!chal || !chal.ok) throw new Error("challenge failed");
         if (!chal.token) {
