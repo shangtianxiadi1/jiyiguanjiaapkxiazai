@@ -160,7 +160,7 @@
     goBtn.disabled = true;
 
     async function send(cap) {
-      var body = { action: "register", phone: phone, email: mail, pwd: pwd, q: q, a: a, code: code };
+      var body = { action: "register", phone: phone, email: mail, pwd: pwd, q: q, a: a, code: code, regtoken: regToken };
       if (cap) {
         body.captcha = cap.captcha; body.captcha_x = cap.captcha_x; body.captcha_order = cap.captcha_order;
       }
@@ -194,6 +194,7 @@
     $("doneUid").textContent = j.uid || "";
   }
 
+  var regToken = "";
   var sendBtn = $("sendBtn");
   sendBtn.onclick = async function(){
     var mail = $("mail").value.trim();
@@ -219,8 +220,11 @@
     sendBtn.disabled = false;
     if (j.error === "need_captcha") return say("人机校验没过：" + (j.hint || "再来一次"), "bad");
     if (!j.ok) return say(j.error || "验证码没发出去", "bad");
+    regToken = j.regtoken || "";
     say("验证码已发到 " + (j.to || mail) + "，24 小时内有效，填进下面的框里再点「注册」", "good");
   };
+
+  $("mail").addEventListener("input", function(){ regToken = ""; });
 
   goBtn.onclick = submit;
   $("pwd2").addEventListener("keydown", function(e){ if (e.key === "Enter") submit(); });

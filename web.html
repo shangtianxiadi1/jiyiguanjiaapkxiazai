@@ -344,6 +344,7 @@ function backToPwd(){
   $("mailCard").classList.add("hide");
   $("loginCard").classList.remove("hide");
 }
+var mailToken = "";
 async function sendMailCode(){
   const uid = $("uid2").value.trim();
   const mail = $("mailLogin").value.trim();
@@ -356,6 +357,7 @@ async function sendMailCode(){
   const j = await api({ action: "mail_login", uid, email: mail,
     captcha: cap.captcha, captcha_x: cap.captcha_x, captcha_order: cap.captcha_order });
   if (j.ok === 2 || j.need_code) {
+    mailToken = j.mailtoken || "";
     $("codeField").style.display = "block";
     setMsg("mailMsg", "验证码已发到 " + (j.to || mail) + "，24 小时内有效，填进来再点「验证码登录」", false);
   } else if (j.error === "need_captcha") {
@@ -371,7 +373,7 @@ async function doMailLogin(){
   if (!mail) return setMsg("mailMsg", "邮箱填一下（只用邮箱登录就行，不用手机号）", true);
   if (!code) return setMsg("mailMsg", "先点「发送验证码」，再填邮件里的 6 位数", true);
   setMsg("mailMsg", "验证中…", false);
-  const j = await api({ action: "mail_login", uid, email: mail, code });
+  const j = await api({ action: "mail_login", uid, email: mail, code, mailtoken: mailToken });
   if (!j.ok) return setMsg("mailMsg", j.error || "验证码不对", true);
   localStorage.setItem(LS_TOK, j.token);
   localStorage.setItem(LS_UID, j.uid);
