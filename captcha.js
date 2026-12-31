@@ -11,14 +11,14 @@
     ".jgc-title{font-size:15px;font-weight:600;margin-bottom:4px}" +
     ".jgc-sub{font-size:12px;color:#8d98ab;margin-bottom:12px;line-height:1.6}" +
     ".jgc-board{position:relative;border-radius:10px;overflow:hidden;background:#0b0f16;user-select:none;touch-action:none}" +
-    ".jgc-board img{display:block;width:100%;height:auto;pointer-events:none}" +
-    ".jgc-piece{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.6);cursor:grab;touch-action:none}" +
+    ".jgc-board img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;user-select:none}" +
+    ".jgc-piece{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.75);cursor:grab;touch-action:none;-webkit-user-drag:none;user-select:none;z-index:3}" +
     ".jgc-grid{position:relative;margin:0 auto}" +
     ".jgc-slot{position:absolute;box-sizing:border-box;border:1px dashed rgba(255,255,255,.35);border-radius:4px;display:flex;align-items:center;justify-content:center}" +
     ".jgc-slot img{width:100%;height:100%;border-radius:3px}" +
     ".jgc-tray{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}" +
     ".jgc-tile{width:52px;height:52px;border-radius:6px;overflow:hidden;border:2px solid transparent;cursor:pointer;position:relative}" +
-    ".jgc-tile img{width:100%;height:100%;display:block}" +
+    ".jgc-tile img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}" +
     ".jgc-tile.sel{border-color:#4c8dff;box-shadow:0 0 0 3px rgba(76,141,255,.25)}" +
     ".jgc-tile.done{opacity:.25;pointer-events:none}" +
     ".jgc-actions{display:flex;gap:10px;margin-top:14px}" +
@@ -94,54 +94,78 @@
         var titleEl = panel.querySelector(".jgc-title");
         var subEl = panel.querySelector(".jgc-sub");
         titleEl.textContent = "拖动拼块到缺口";
-        subEl.textContent = "把上面的小方块拖到下面图里的缺口位置，对上了点「完成校验」。";
+        subEl.textContent = "手指按住小方块，沿图左右拖动，对准缺口后松手，再点「完成校验」。整张图也能按，按下就跟着走。";
 
         var bg = document.createElement("img");
         bg.src = chal.bg;
+        bg.draggable = false;
         board.appendChild(bg);
+
         var piece = document.createElement("img");
         piece.className = "jgc-piece";
         piece.src = chal.piece;
-        piece.style.width = "15%";
-        piece.style.height = "30%";
-        var scale = 0;
-        var posX = 0;
+        piece.draggable = false;
+        board.appendChild(piece);
+
+        var scale = 0, posX = 0, dragging = false, grabDX = 0;
+
         function layout() {
-          scale = board.clientWidth / chal.bw;
+          var cw = board.clientWidth || board.parentNode.clientWidth;
+          if (!cw) return;
+          scale = cw / chal.bw;
           piece.style.width = (chal.pw * scale) + "px";
           piece.style.height = (chal.ph * scale) + "px";
           piece.style.top = (chal.py * scale) + "px";
           piece.style.left = posX + "px";
         }
-        piece.style.top = "0px";
-        board.appendChild(piece);
 
-        var dragging = false, startX = 0, baseX = 0;
-        piece.addEventListener("pointerdown", function (e) {
-          dragging = true;
-          startX = e.clientX;
-          baseX = parseFloat(piece.style.left) || 0;
-          piece.setPointerCapture(e.pointerId);
-          piece.style.cursor = "grabbing";
-        });
-        piece.addEventListener("pointermove", function (e) {
-          if (!dragging) return;
+        function setX(clientX) {
+          if (!scale) layout();
+          if (!scale) return;
+          var rect = board.getBoundingClientRect();
           var max = board.clientWidth - chal.pw * scale;
-          var nx = baseX + (e.clientX - startX);
+          var nx = clientX - rect.left - grabDX;
           posX = Math.max(0, Math.min(max, nx));
           piece.style.left = posX + "px";
-        });
-        piece.addEventListener("pointerup", function (e) {
+          answer.captcha_x = Math.round(posX / scale);
+        }
+
+        function onDown(e) {
+          e.preventDefault();
+          dragging = true;
+          var rect = board.getBoundingClientRect();
+          var pl = parseFloat(piece.style.left) || 0;
+          var px = e.clientX - rect.left;
+          // 按在方块上就保持相对位置，按在别处就直接跳过去跟着拖
+          grabDX = (px >= pl && px <= pl + chal.pw * scale) ? px - pl : chal.pw * scale / 2;
+          setX(e.clientX);
+          try { board.setPointerCapture(e.pointerId); } catch (err) { }
+          piece.style.cursor = "grabbing";
+        }
+
+        function onMove(e) {
+          if (!dragging) return;
+          e.preventDefault();
+          setX(e.clientX);
+        }
+
+        function onUp() {
           dragging = false;
           piece.style.cursor = "grab";
-          if (scale > 0) answer.captcha_x = Math.round(posX / scale);
-          msg.textContent = "";
-        });
-        window.addEventListener("resize", function () { if (scale > 0) layout(); });
-        bg.addEventListener("load", function () {
-          layout();
-          answer.captcha_x = 0;
-        });
+        }
+
+        board.addEventListener("pointerdown", onDown);
+        board.addEventListener("pointermove", onMove);
+        board.addEventListener("pointerup", onUp);
+        board.addEventListener("pointercancel", onUp);
+        board.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
+        board.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+
+        function ready() { layout(); answer.captcha_x = Math.round(posX / scale); }
+        if (bg.complete && bg.naturalWidth) ready();
+        bg.addEventListener("load", ready);
+        window.addEventListener("resize", function () { layout(); });
+        setTimeout(function () { layout(); answer.captcha_x = Math.round(posX / (scale || 1)); }, 60);
       }
 
       function buildJigsaw(chal, board, panel, msg, answer, okBtn) {

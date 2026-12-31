@@ -193,8 +193,8 @@
     <h2>邮箱验证码登录</h2>
     <p class="sub" style="margin-bottom:14px">用注册时登记的邮箱收一封 6 位验证码，填进去就能登录，不用密码。验证码 24 小时内有效，只认账号里登记的邮箱。</p>
     <div class="login-wrap">
-      <div class="field"><label>账号（uid）</label>
-        <input id="uid2" type="text" autocomplete="username" placeholder="手机号或小号 uid"></div>
+      <div class="field"><label>账号（uid，可留空）</label>
+        <input id="uid2" type="text" autocomplete="username" placeholder="手机号或小号 uid；只用邮箱登录可以不填"></div>
       <div class="field"><label>注册时用的邮箱</label>
         <input id="mailLogin" type="email" autocomplete="email" placeholder="例如 12345678@qq.com"></div>
       <button class="btn" id="sendCodeBtn" style="background:var(--soft);color:var(--accent)">发送验证码</button>
@@ -329,7 +329,7 @@ function backToPwd(){
 async function sendMailCode(){
   const uid = $("uid2").value.trim();
   const mail = $("mailLogin").value.trim();
-  if (!uid || !mail) return setMsg("mailMsg", "账号和邮箱都填一下", true);
+  if (!mail) return setMsg("mailMsg", "邮箱填一下（只用邮箱登录就行，不用手机号）", true);
   setMsg("mailMsg", "先过一下人机校验…", false);
   let cap = null;
   try{ cap = await JygjCaptcha.solve(); }catch(e){ cap = null; }
@@ -350,7 +350,7 @@ async function doMailLogin(){
   const uid = $("uid2").value.trim();
   const mail = $("mailLogin").value.trim();
   const code = $("codeLogin").value.trim();
-  if (!uid || !mail) return setMsg("mailMsg", "账号和邮箱都填一下", true);
+  if (!mail) return setMsg("mailMsg", "邮箱填一下（只用邮箱登录就行，不用手机号）", true);
   if (!code) return setMsg("mailMsg", "先点「发送验证码」，再填邮件里的 6 位数", true);
   setMsg("mailMsg", "验证中…", false);
   const j = await api({ action: "mail_login", uid, email: mail, code });

@@ -68,7 +68,7 @@
 
     <div class="stack">
       <div class="field">
-        <label>账号（手机号或小号 uid）</label>
+        <label>账号（手机号或小号 uid，可留空）</label>
         <input id="uid" type="text" autocomplete="username" placeholder="例如 13800000000" value="">
       </div>
 
@@ -144,7 +144,7 @@
 
   goBtn.addEventListener("click", async function(){
     var uid = uidEl.value.trim();
-    if (!uid) return say("先把账号填上", "bad");
+    if (!uid && !mailEl.value.trim()) return say("账号或邮箱至少填一个", "bad");
     var mail = mailEl.value.trim();
     if (!mail) return say("再填一个接收密码的邮箱", "bad");
     if (mail.indexOf("@") < 1 || mail.split("@")[1].indexOf(".") < 0) return say("邮箱格式好像不对，检查一下", "bad");
