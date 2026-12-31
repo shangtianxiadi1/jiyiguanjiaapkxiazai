@@ -87,235 +87,201 @@
 <main>
   <div class="hero" style="padding:22px 16px 6px">
     <h1 style="font-size:20px">历史版本</h1>
-    <p>按大版本归档，点哪一版就下哪一版；测试包都是先测再发的独立线。</p>
+    <p>按大版本归档，点哪一版就下哪一版；测试线要密码，解锁一次本机就记住了。</p>
   </div>
-  
+
   <div style="margin:18px 0 8px;display:flex;align-items:baseline;gap:8px">
     <h2 style="font-size:16px;margin:0">1.999</h2>
-    <span class="sub">测试线，先测再发正式版 · 14 个版本</span>
+    <span class="sub">测试线，先测再发正式版 · 14 个版本 · 需要密码</span>
   </div>
-  <div class="stack">
+
+  <div id="testGate" class="card" style="padding:16px">
+    <p style="margin-bottom:10px">测试包需要密码才能下载。</p>
+    <input id="testPwd" type="password" placeholder="输入测试密码" style="width:100%;box-sizing:border-box;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:inherit;font-size:14px">
+    <div id="testErr" style="color:#c74a42;font-size:12px;margin-top:6px;display:none">密码不对</div>
+    <a class="btn" href="javascript:void(0)" onclick="unlockTest()" style="margin-top:10px;background:var(--soft);color:var(--accent)">解锁测试线</a>
+  </div>
+
+  <div id="testBox" style="display:none">
+    <div class="stack">
     <a href="./jygj-1.999.14-test.apk" download="jygj-1.999.14-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.14</b>
-          <div class="sub" style="margin-top:2px">测试包 · 6.23 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.14</b>
+          <div class="sub" style="margin-top:2px">测试包 · 6.23 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.13-test.apk" download="jygj-1.999.13-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.13</b>
-          <div class="sub" style="margin-top:2px">测试包 · 6.23 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.13</b>
+          <div class="sub" style="margin-top:2px">测试包 · 6.23 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.12-test.apk" download="jygj-1.999.12-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.12</b>
-          <div class="sub" style="margin-top:2px">测试包 · 6.23 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.12</b>
+          <div class="sub" style="margin-top:2px">测试包 · 6.23 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.11-test.apk" download="jygj-1.999.11-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.11</b>
-          <div class="sub" style="margin-top:2px">测试包 · 6.22 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.11</b>
+          <div class="sub" style="margin-top:2px">测试包 · 6.22 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.10-test.apk" download="jygj-1.999.10-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.10</b>
-          <div class="sub" style="margin-top:2px">测试包 · 6.22 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.10</b>
+          <div class="sub" style="margin-top:2px">测试包 · 6.22 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.9-test.apk" download="jygj-1.999.9-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.9</b>
-          <div class="sub" style="margin-top:2px">测试包 · 6.22 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.9</b>
+          <div class="sub" style="margin-top:2px">测试包 · 6.22 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.8-test.apk" download="jygj-1.999.8-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.8</b>
-          <div class="sub" style="margin-top:2px">测试包 · 6.22 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.8</b>
+          <div class="sub" style="margin-top:2px">测试包 · 6.22 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.7-test.apk" download="jygj-1.999.7-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.7</b>
-          <div class="sub" style="margin-top:2px">测试包 · 1.21 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.7</b>
+          <div class="sub" style="margin-top:2px">测试包 · 1.21 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.6-test.apk" download="jygj-1.999.6-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.6</b>
-          <div class="sub" style="margin-top:2px">测试包 · 1.21 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.6</b>
+          <div class="sub" style="margin-top:2px">测试包 · 1.21 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.5-test.apk" download="jygj-1.999.5-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.5</b>
-          <div class="sub" style="margin-top:2px">测试包 · 1.21 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.5</b>
+          <div class="sub" style="margin-top:2px">测试包 · 1.21 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.4-test.apk" download="jygj-1.999.4-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.4</b>
-          <div class="sub" style="margin-top:2px">测试包 · 1.21 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.4</b>
+          <div class="sub" style="margin-top:2px">测试包 · 1.21 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.3-test.apk" download="jygj-1.999.3-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.3</b>
-          <div class="sub" style="margin-top:2px">测试包 · 1.20 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.3</b>
+          <div class="sub" style="margin-top:2px">测试包 · 1.20 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.2-test.apk" download="jygj-1.999.2-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.2</b>
-          <div class="sub" style="margin-top:2px">测试包 · 1.20 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.2</b>
+          <div class="sub" style="margin-top:2px">测试包 · 1.20 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.999.1-test.apk" download="jygj-1.999.1-test.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.999.1</b>
-          <div class="sub" style="margin-top:2px">测试包 · 1.20 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.999.1</b>
+          <div class="sub" style="margin-top:2px">测试包 · 1.20 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
+    </div>
   </div>
+
   <div style="margin:18px 0 8px;display:flex;align-items:baseline;gap:8px">
     <h2 style="font-size:16px;margin:0">1.8</h2>
-    <span class="sub">正式版 · 1 个版本</span>
+    <span class="sub">正式版</span>
   </div>
   <div class="stack">
     <a href="./jygj-1.8.0.apk" download="jygj-1.8.0.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.8.0</b>
-          <div class="sub" style="margin-top:2px">正式版 · 1.19 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.8.0</b>
+          <div class="sub" style="margin-top:2px">正式版 · 1.19 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
   </div>
+
   <div style="margin:18px 0 8px;display:flex;align-items:baseline;gap:8px">
     <h2 style="font-size:16px;margin:0">1.7</h2>
-    <span class="sub">正式版 · 8 个版本</span>
+    <span class="sub">正式版</span>
   </div>
   <div class="stack">
     <a href="./jygj-1.7.9.apk" download="jygj-1.7.9.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.7.9</b>
-          <div class="sub" style="margin-top:2px">正式版 · 1.19 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.7.9</b>
+          <div class="sub" style="margin-top:2px">正式版 · 1.19 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.7.8.apk" download="jygj-1.7.8.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.7.8</b>
-          <div class="sub" style="margin-top:2px">正式版 · 1.19 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.7.8</b>
+          <div class="sub" style="margin-top:2px">正式版 · 1.19 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.7.7.apk" download="jygj-1.7.7.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.7.7</b>
-          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.7.7</b>
+          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.7.6.apk" download="jygj-1.7.6.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.7.6</b>
-          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.7.6</b>
+          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.7.5.apk" download="jygj-1.7.5.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.7.5</b>
-          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.7.5</b>
+          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.7.4.apk" download="jygj-1.7.4.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.7.4</b>
-          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.7.4</b>
+          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.7.3.apk" download="jygj-1.7.3.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.7.3</b>
-          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.7.3</b>
+          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
     <a href="./jygj-1.7.2.apk" download="jygj-1.7.2.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div>
-          <b style="font-size:15.5px">v1.7.2</b>
-          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div>
-        </div>
+        <div><b style="font-size:15.5px">v1.7.2</b>
+          <div class="sub" style="margin-top:2px">正式版 · 1.18 MB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
   </div>
-  
+
   <div style="margin:18px 0 8px;display:flex;align-items:baseline;gap:8px">
     <h2 style="font-size:16px;margin:0">其他</h2>
     <span class="sub">配套工具</span>
@@ -323,12 +289,13 @@
   <div class="stack">
     <a href="./jygj-admin-1.0.8.apk" download="jygj-admin-1.0.8.apk" style="text-decoration:none;color:inherit">
       <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div><b style="font-size:15.5px">管理员后台 v1.0.8</b>
-        <div class="sub" style="margin-top:2px">配套工具 · 756 KB</div></div>
+        <div><b style="font-size:15.5px">v管理员后台 1.0.8</b>
+          <div class="sub" style="margin-top:2px">配套工具 · 756 KB</div></div>
         <span style="color:var(--accent);font-size:13px">下载</span>
       </div>
     </a>
   </div>
+
   <div style="margin-top:18px">
     <div class="card" style="padding:14px 16px">
       <p>老版本只作回退用，别长期留着用：新版本的修复不会回填。装老版本前，先把要留的数据导出一次。</p>
@@ -337,3 +304,21 @@
 </main>
 
 <footer>记忆管家 · 个人记事应用 · 数据只属于你自己 · <a href="./index.html">应用下载</a> · <a href="./notice.html">更新公告</a> · <a href="./about.html">关于 / 联系官方</a></footer>
+
+<script>
+  function unlockTest() {
+    var pwd = (document.getElementById('testPwd').value || '').trim();
+    var want = 'MjAyNDA3MDYvMDMwMi8wMjEw';
+    if (btoa(pwd) === want) {
+      try { localStorage.setItem('jygjTest', '1'); } catch (e) {}
+      showTest();
+    } else {
+      document.getElementById('testErr').style.display = 'block';
+    }
+  }
+  function showTest() {
+    document.getElementById('testGate').style.display = 'none';
+    document.getElementById('testBox').style.display = 'block';
+  }
+  try { if (localStorage.getItem('jygjTest') === '1') showTest(); } catch (e) {}
+</script>

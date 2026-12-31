@@ -169,10 +169,17 @@
     <div class="hint">测试包和正式版能装在同一台手机上，用原账号登录；装完发现问题直接跟我说。</div>
 
     <script>
+      try {
+        if (localStorage.getItem('jygjTest') === '1') {
+          document.getElementById('testGate').style.display = 'none';
+          document.getElementById('testBox').style.display = 'block';
+        }
+      } catch (e) {}
       function unlockTest() {
         var pwd = (document.getElementById('testPwd').value || '').trim();
         var want = 'MjAyNDA3MDYvMDMwMi8wMjEw';
         if (btoa(pwd) === want) {
+          try { localStorage.setItem('jygjTest', '1'); } catch (e) {}
           document.getElementById('testGate').style.display = 'none';
           document.getElementById('testBox').style.display = 'block';
         } else {
