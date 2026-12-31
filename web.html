@@ -250,6 +250,7 @@
   <p>记忆管家 · <a href="https://github.com/shangtianxiadi1">@灼泥</a></p>
 </footer>
 
+<script src="./captcha.js"></script>
 <script>
 const API = "https://iiybspwrelzhitqhqnzz.supabase.co/functions/v1/ai-proxy";
 const LS_TOK = "jygjAiTok", LS_UID = "jygjAiUid";
@@ -329,11 +330,18 @@ async function sendMailCode(){
   const uid = $("uid2").value.trim();
   const mail = $("mailLogin").value.trim();
   if (!uid || !mail) return setMsg("mailMsg", "账号和邮箱都填一下", true);
+  setMsg("mailMsg", "先过一下人机校验…", false);
+  let cap = null;
+  try{ cap = await JygjCaptcha.solve(); }catch(e){ cap = null; }
+  if (!cap) return setMsg("mailMsg", "已取消，再点一次「发送验证码」重来", true);
   setMsg("mailMsg", "发送中…", false);
-  const j = await api({ action: "mail_login", uid, email: mail });
+  const j = await api({ action: "mail_login", uid, email: mail,
+    captcha: cap.captcha, captcha_x: cap.captcha_x, captcha_order: cap.captcha_order });
   if (j.ok === 2 || j.need_code) {
     $("codeField").style.display = "block";
     setMsg("mailMsg", "验证码已发到 " + (j.to || mail) + "，24 小时内有效，填进来再点「验证码登录」", false);
+  } else if (j.error === "need_captcha") {
+    setMsg("mailMsg", "人机校验没过：" + (j.hint || "再来一次"), true);
   } else {
     setMsg("mailMsg", j.error || "验证码没发出去，稍后再试", true);
   }

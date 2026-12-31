@@ -101,6 +101,7 @@
   </div>
 </main>
 
+<script src="./captcha.js"></script>
 <script>
 (function(){
   var API = "https://iiybspwrelzhitqhqnzz.supabase.co/functions/v1/ai-proxy";
@@ -147,15 +148,31 @@
     var mail = mailEl.value.trim();
     if (!mail) return say("再填一个接收密码的邮箱", "bad");
     if (mail.indexOf("@") < 1 || mail.split("@")[1].indexOf(".") < 0) return say("邮箱格式好像不对，检查一下", "bad");
-    var payload = {action: "reset_pwd", uid: uid, email: mail};
+    goBtn.disabled = true;
+    say("先过一下人机校验…");
+    var cap = null;
+    try{
+      cap = await JygjCaptcha.solve();
+    }catch(e){ cap = null; }
+    if (!cap){
+      say("已取消，点按钮可以重来", "bad");
+      goBtn.disabled = false;
+      return;
+    }
+    var payload = {action: "reset_pwd", uid: uid, email: mail,
+      captcha: cap.captcha, captcha_x: cap.captcha_x, captcha_order: cap.captcha_order};
 
-    goBtn.disabled = true; say("正在处理…");
+    say("正在处理…");
     try{
       var j = await call(payload);
       if (j.ok){
         doneMail.textContent = j.to || "你的邮箱";
         doneCard.classList.remove("hide");
         document.querySelector(".card").classList.add("hide");
+        return;
+      }
+      if (j.error === "need_captcha"){
+        say("人机校验没过：" + (j.hint || "再拖一次"), "bad");
         return;
       }
       if (j.error === "need_email"){
