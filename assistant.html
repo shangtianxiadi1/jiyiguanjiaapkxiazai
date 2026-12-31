@@ -130,6 +130,7 @@
     <a href="./index.html">应用下载</a>
     <a href="./notice.html">更新公告</a>
     <a href="./history.html">历史版本</a>
+    <a href="./notes.html">笔记</a>
     <a href="./assistant.html" class="on">AI助手</a>
     <a href="./about.html">关于</a>
   </nav>
@@ -200,6 +201,7 @@ const chatbox = $("chatbox"), inputEl = $("input"), sendBtn = $("sendBtn");
 
 let history = [];
 let busy = false;
+let noteCtx = "";   // 从笔记页跳过来时带着那篇笔记的正文
 
 function setMsg(el, text, isErr) {
   el.textContent = text || "";
@@ -284,6 +286,7 @@ async function doLogin() {
     setMsg(loginMsg, "", false);
     $("pwd").value = "";
     enterChat();
+    loadNoteCtx();
   } catch (e) {
     setMsg(loginMsg, "连不上服务端，检查网络后再试", true);
   } finally {
@@ -305,7 +308,9 @@ async function send() {
   sendBtn.disabled = true;
   const pending = addBubble("ai", "小泥正在想…", "");
   try {
-    const j = await api({ auth: tok, messages: history.slice(-8) });
+    const payload = { auth: tok, messages: history.slice(-8) };
+    if (noteCtx && history.length <= 1) payload.notes_ctx = noteCtx;
+    const j = await api(payload);
     if (j.ok && j.text) {
       pending.remove();
       addBubble("ai", j.text, j.by || "");
@@ -330,6 +335,21 @@ async function send() {
   } finally {
     busy = false;
     sendBtn.disabled = false;
+  }
+}
+
+function nidFromUrl() {
+  try { return Number(new URLSearchParams(location.search).get("nid") || 0); } catch (e) { return 0; }
+}
+
+async function loadNoteCtx() {
+  const nid = nidFromUrl();
+  if (!nid || !tok()) return;
+  const j = await api({ action: "notes_get", auth: tok(), id: nid });
+  if (j.ok && j.note) {
+    const n = j.note;
+    noteCtx = (n.title ? "《" + n.title + "》\n" : "") + (n.body || "").slice(0, 1200);
+    addBubble("ai", "已带上笔记" + (n.title ? "《" + n.title + "》" : "") + "，直接问它就行。", "");
   }
 }
 
@@ -358,6 +378,7 @@ $("logoutBtn").onclick = () => {
     paintQuota(j.quota, j.cap, j.vip);
     enterChat();
     refreshQuota();
+    loadNoteCtx();
   } else {
     save(null);
   }
