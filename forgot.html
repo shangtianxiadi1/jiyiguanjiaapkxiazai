@@ -77,11 +77,6 @@
         <input id="mail" type="email" autocomplete="email" placeholder="例如 12345678@qq.com">
       </div>
 
-      <div id="codeBox" class="hide field">
-        <label>邮件里的 6 位验证码</label>
-        <input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="例如 482915">
-      </div>
-
       <div id="mailHint" class="hintbox">随机密码就发到这个邮箱。如果你没用过邮箱，那就按 QQ 算：填你的 QQ 号 + @qq.com 即可。</div>
 
       <button class="btn" id="goBtn">重置随机密码</button>
@@ -113,8 +108,7 @@
   var mailEl = document.getElementById("mail");
   var mailBox = document.getElementById("mailBox");
   var mailHint = document.getElementById("mailHint");
-  var codeBox = document.getElementById("codeBox");
-  var codeEl = document.getElementById("code");
+
   var msg = document.getElementById("msg");
   var goBtn = document.getElementById("goBtn");
   var doneCard = document.getElementById("doneCard");
@@ -154,8 +148,6 @@
     if (!mail) return say("再填一个接收密码的邮箱", "bad");
     if (mail.indexOf("@") < 1 || mail.split("@")[1].indexOf(".") < 0) return say("邮箱格式好像不对，检查一下", "bad");
     var payload = {action: "reset_pwd", uid: uid, email: mail};
-    var code = codeEl.value.trim();
-    if (codeBox && !codeBox.classList.contains("hide") && code) payload.code = code;
 
     goBtn.disabled = true; say("正在处理…");
     try{
@@ -164,13 +156,6 @@
         doneMail.textContent = j.to || "你的邮箱";
         doneCard.classList.remove("hide");
         document.querySelector(".card").classList.add("hide");
-        return;
-      }
-      if (j.ok === 2 || j.need_code){
-        codeBox.classList.remove("hide");
-        codeEl.focus();
-        goBtn.textContent = "提交验证码";
-        say("验证码已发到 " + (j.to || "你的邮箱") + "，24 小时内有效；填进来再点一次就会把随机密码发给你。", "ok");
         return;
       }
       if (j.error === "need_email"){

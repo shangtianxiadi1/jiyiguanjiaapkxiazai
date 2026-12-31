@@ -183,7 +183,26 @@
         <input id="pwd" type="password" autocomplete="current-password" placeholder="账号密码"></div>
       <button class="btn" id="loginBtn">登录</button>
       <div style="text-align:right;margin-top:-4px"><a href="./forgot.html" style="font-size:12.5px;color:#98A49E;text-decoration:none">忘记密码？</a></div>
+      <div style="text-align:right;margin-top:2px"><a href="javascript:void(0)" onclick="openMailCard()" style="font-size:12.5px;color:var(--accent);text-decoration:none">邮箱验证码登录 ›</a></div>
       <div class="msgline" id="loginMsg"></div>
+    </div>
+  </div>
+
+
+  <div class="card hide" id="mailCard" style="margin-top:16px">
+    <h2>邮箱验证码登录</h2>
+    <p class="sub" style="margin-bottom:14px">用注册时登记的邮箱收一封 6 位验证码，填进去就能登录，不用密码。验证码 24 小时内有效，只认账号里登记的邮箱。</p>
+    <div class="login-wrap">
+      <div class="field"><label>账号（uid）</label>
+        <input id="uid2" type="text" autocomplete="username" placeholder="手机号或小号 uid"></div>
+      <div class="field"><label>注册时用的邮箱</label>
+        <input id="mailLogin" type="email" autocomplete="email" placeholder="例如 12345678@qq.com"></div>
+      <button class="btn" id="sendCodeBtn" style="background:var(--soft);color:var(--accent)">发送验证码</button>
+      <div class="field" id="codeField" style="display:none"><label>6 位验证码</label>
+        <input id="codeLogin" type="text" inputmode="numeric" maxlength="6" placeholder="例如 482915"></div>
+      <button class="btn" id="mailLoginBtn">验证码登录</button>
+      <div style="text-align:right;margin-top:-4px"><a href="javascript:void(0)" onclick="backToPwd()" style="font-size:12.5px;color:#98A49E;text-decoration:none">‹ 返回密码登录</a></div>
+      <div class="msgline" id="mailMsg"></div>
     </div>
   </div>
 
@@ -295,6 +314,48 @@ async function doLogin() {
   show("home");
   await loadHome();
 }
+
+function openMailCard(){
+  $("loginCard").classList.add("hide");
+  $("homeView").classList.add("hide");
+  $("mailCard").classList.remove("hide");
+  setMsg("mailMsg", "", false);
+}
+function backToPwd(){
+  $("mailCard").classList.add("hide");
+  $("loginCard").classList.remove("hide");
+}
+async function sendMailCode(){
+  const uid = $("uid2").value.trim();
+  const mail = $("mailLogin").value.trim();
+  if (!uid || !mail) return setMsg("mailMsg", "账号和邮箱都填一下", true);
+  setMsg("mailMsg", "发送中…", false);
+  const j = await api({ action: "mail_login", uid, email: mail });
+  if (j.ok === 2 || j.need_code) {
+    $("codeField").style.display = "block";
+    setMsg("mailMsg", "验证码已发到 " + (j.to || mail) + "，24 小时内有效，填进来再点「验证码登录」", false);
+  } else {
+    setMsg("mailMsg", j.error || "验证码没发出去，稍后再试", true);
+  }
+}
+async function doMailLogin(){
+  const uid = $("uid2").value.trim();
+  const mail = $("mailLogin").value.trim();
+  const code = $("codeLogin").value.trim();
+  if (!uid || !mail) return setMsg("mailMsg", "账号和邮箱都填一下", true);
+  if (!code) return setMsg("mailMsg", "先点「发送验证码」，再填邮件里的 6 位数", true);
+  setMsg("mailMsg", "验证中…", false);
+  const j = await api({ action: "mail_login", uid, email: mail, code });
+  if (!j.ok) return setMsg("mailMsg", j.error || "验证码不对", true);
+  localStorage.setItem(LS_TOK, j.token);
+  localStorage.setItem(LS_UID, j.uid);
+  setMsg("mailMsg", "", false);
+  $("mailCard").classList.add("hide");
+  show("home");
+  await loadHome();
+}
+$("sendCodeBtn").onclick = sendMailCode;
+$("mailLoginBtn").onclick = doMailLogin;
 
 $("loginBtn").onclick = doLogin;
 $("pwd").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
