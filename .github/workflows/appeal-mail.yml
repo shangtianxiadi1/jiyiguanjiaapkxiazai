@@ -1,0 +1,30 @@
+name: appeal-mail
+
+# 每 10 分钟读一次申诉信箱，云中转负责解封
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appeal-mail
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: read appeal mailbox
+        env:
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          APP_TOKEN: ${{ secrets.APP_TOKEN }}
+        run: python .github/scripts/appeal_mail.py
